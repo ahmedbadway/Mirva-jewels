@@ -1,0 +1,10 @@
+الاسم: إسورة البامبو المنقوشة
+القسم: أساور كل يوم
+السعر: 350
+الوصف: إسورة على شكل عقد البامبو، منقوشة بإيد صبورة. شكلها تقيل ومحترم، وتنفع مع اللبس الكاجوال قبل السواريه.
+متاح: نعم
+
+# English (النسخة الإنجليزية من الموقع)
+Name: Engraved Bamboo Bracelet
+Category: Everyday Bracelets
+Description: A bracelet shaped like bamboo knots, engraved in fine detail. It looks rich and grounded, and works with casual outfits as well as evening wear.

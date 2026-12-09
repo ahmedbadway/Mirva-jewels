@@ -1,0 +1,10 @@
+الاسم: انسيال Extra
+القسم: أساور كل يوم
+السعر: 380
+الوصف: انسيال Extra بحلقات لامعة ومقفل محكم. أول قطعة هتلاقي نفسك لابساها كل يوم من غير ما تفكري.
+متاح: نعم
+
+# English (النسخة الإنجليزية من الموقع)
+Name: Extra Chain Bracelet
+Category: Everyday Bracelets
+Description: The Extra chain bracelet, with bright links and a secure clasp. The first piece you will find yourself wearing every day without thinking.

@@ -1,0 +1,10 @@
+الاسم: عقد الشال بالليرة
+القسم: عقود وشال
+السعر: 680
+الوصف: عقد شال طويل نازل على الصدر، متزين بليرات بتتحرك مع كل خطوة. قطعة البيت كله هيسأل عليها في الفرح.
+متاح: نعم
+
+# English (النسخة الإنجليزية من الموقع)
+Name: Coin Shawl Necklace
+Category: Necklaces
+Description: A long shawl necklace that drapes over the chest, adorned with coins that sway with every step. The piece everyone will ask about at the wedding.
