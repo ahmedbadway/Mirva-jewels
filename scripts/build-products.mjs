@@ -101,7 +101,7 @@ const KEYS = new Map([
 function parseInfo(text) {
   const fields = {};
   let last = null;
-  for (const raw of text.replace(/^﻿/, "").split(/\r?\n/)) {
+  for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) { last = null; continue; }
     if (line.startsWith("#")) continue;
