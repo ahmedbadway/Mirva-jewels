@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Set language, direction and theme before the first paint (no flash).
+      (function () {
+        var d = document.documentElement;
+        var lang = "__DEFAULT_LANG__";
+        var theme = "__DEFAULT_THEME__";
+        try {
+          lang = localStorage.getItem("mirva.lang") || lang;
+          theme = localStorage.getItem("mirva.theme") || theme;
+        } catch (e) {}
+        if (theme === "system") {
+          theme = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        d.lang = lang === "en" ? "en" : "ar";
+        d.dir = lang === "en" ? "ltr" : "rtl";
+        d.dataset.theme = theme === "light" ? "light" : "dark";
+      })();
+    </script>
+    <title>ميرفا جولز | إكسسوارات مطلية بلون الدهب</title>
+    <meta name="description" content="غوايش وأساور وأطقم وعقود مطلية بلون الدهب، بستايل إيطالي وخليجي ومصري، متنقية قطعة قطعة. اطلبي على واتساب والتوصيل لكل المحافظات." />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#140d14" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6efe4" />
+    <link rel="icon" type="image/png" href="/generated/icon-192.png" />
+    <link rel="apple-touch-icon" href="/generated/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mirva Jewels" />
+    <meta property="og:title" content="ميرفا جولز | إكسسوارات مطلية بلون الدهب" />
+    <meta property="og:description" content="غوايش وأساور وأطقم وعقود مطلية بلون الدهب، متنقية قطعة قطعة. اطلبي على واتساب." />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:image" content="__SITE_URL__generated/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Mirva Jewels: please enable JavaScript. / من فضلك شغلي الجافاسكريبت.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

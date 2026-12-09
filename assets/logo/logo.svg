@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" role="img" aria-label="Mirva Jewels">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="110" y2="110">
+      <stop offset="0" stop-color="#f3dc9a"/>
+      <stop offset="0.45" stop-color="#d4a94f"/>
+      <stop offset="0.7" stop-color="#b8862e"/>
+      <stop offset="1" stop-color="#ecd08a"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#g)">
+    <circle cx="60" cy="60" r="55" stroke-width="2"/>
+    <circle cx="60" cy="60" r="50.5" stroke-width="0.8"/>
+    <!-- M: thin diagonals, thick stems (Didone contrast) -->
+    <path d="M38 34 L60 63 L82 34" stroke-width="2.2" stroke-linejoin="miter"/>
+    <path d="M38 33 V80" stroke-width="6"/>
+    <path d="M31 80 H45" stroke-width="2"/>
+    <!-- J shares the M's right stem and hooks below -->
+    <path d="M82 33 V84 Q82 96 70 96 Q62 96 59 90" stroke-width="6" stroke-linecap="butt"/>
+    <path d="M75 33 H89" stroke-width="2"/>
+    <path d="M31 33 H45" stroke-width="2"/>
+  </g>
+  <!-- the stone -->
+  <path d="M60 14 L65 20 L60 26 L55 20 Z" fill="url(#g)"/>
+</svg>

@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "title": "Mirva Jewels | Gold-tone plated accessories",
+    "description": "Gold-tone plated bangles, bracelets, sets and necklaces in Italian, Gulf and Egyptian styles, hand-picked piece by piece. Order on WhatsApp, delivered to every governorate in Egypt.",
+    "shopTitle": "Shop | Mirva Jewels",
+    "reviewsTitle": "Reviews | Mirva Jewels"
+  },
+  "brand": {
+    "name": "Mirva Jewels",
+    "logoAlt": "Mirva Jewels logo, a gold MJ monogram",
+    "homeLink": "Mirva Jewels, home"
+  },
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "story": "Our story",
+    "shop": "Shop",
+    "howTo": "How to order",
+    "reviews": "Reviews",
+    "contact": "Contact",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skip": "Skip to content"
+  },
+  "lang": {
+    "switch": "العربية",
+    "switchLabel": "التحويل للعربي"
+  },
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
+  "hero": {
+    "kicker": "Italian, Gulf and Egyptian",
+    "title": "A golden glow as big as your joy",
+    "lead": "Gold-tone plated bangles, bracelets and sets, each one chosen by a mother who knows what a bride feels.",
+    "shop": "Shop now",
+    "how": "How to order",
+    "videoLabel": "Video of Mirva Jewels pieces"
+  },
+  "story": {
+    "title": "Every piece passed a mother's eye",
+    "p1": "Mirva Jewels began at home, with an Egyptian woman who spent years choosing accessories for her daughters, her family and their friends, until her taste became the one everyone asked before a wedding.",
+    "p2": "We do not stock everything. We turn each piece over, try it, and leave behind what will not last. What reaches you is what we would wear ourselves.",
+    "quote": "I want every girl to put a piece on and feel it was made for her.",
+    "quoteBy": "Founder of Mirva Jewels",
+    "point1Title": "Three schools of style",
+    "point1Text": "Soft Italian engraving, Gulf lattice work, and the Egyptian love of shine.",
+    "point2Title": "Delivery to every governorate",
+    "point2Text": "From Cairo to your door, anywhere in Egypt.",
+    "point3Title": "Clear from the start",
+    "point3Text": "Every piece is gold-tone plated, and every price is written right in front of you."
+  },
+  "how": {
+    "title": "Order in three steps",
+    "lead": "No accounts, no online payment. Everything is settled on WhatsApp.",
+    "step1Title": "Pick your pieces",
+    "step1Text": "Browse the shop, add what you love to the cart, and change quantities freely.",
+    "step2Title": "Send your cart on WhatsApp",
+    "step2Text": "Tap \"Order on WhatsApp\" and the message writes itself, with codes, prices and the total.",
+    "step3Title": "Pay by InstaPay, then receive",
+    "step3Text": "Once we confirm your order with you, pay by InstaPay and it is delivered to any governorate.",
+    "stepLabel": "Step {{n}}",
+    "cta": "Start in the shop"
+  },
+  "reviewsTeaser": {
+    "title": "Straight from WhatsApp",
+    "lead": "Real screenshots from our chats with customers, exactly as they reached us.",
+    "all": "See all reviews"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "lead": "Real WhatsApp screenshots, unedited.",
+    "shotAlt": "WhatsApp screenshot of customer review number {{n}}",
+    "open": "Enlarge review screenshot number {{n}}",
+    "close": "Close image",
+    "emptyTitle": "Reviews are on their way",
+    "emptyText": "We are still collecting screenshots from our customers. Until then, message us and ask about any piece.",
+    "emptyCta": "Message us on WhatsApp"
+  },
+  "contact": {
+    "title": "The clasp at the end of the chain",
+    "lead": "A question about a piece, a size or delivery? We are here.",
+    "whatsapp": "WhatsApp",
+    "whatsappCta": "Message us on WhatsApp",
+    "call": "Call us",
+    "email": "Email",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "facebook": "Facebook",
+    "delivery": "Based in Cairo, delivering to every governorate in Egypt.",
+    "payment": "Payment by InstaPay after your order is confirmed on WhatsApp.",
+    "follow": "Follow us",
+    "opens": "(opens in a new tab)"
+  },
+  "shop": {
+    "title": "Shop",
+    "lead": "Every piece is gold-tone plated. Pick a category and add to your cart.",
+    "all": "All",
+    "filterLabel": "Categories",
+    "count_one": "{{count}} piece",
+    "count_two": "{{count}} pieces",
+    "count_few": "{{count}} pieces",
+    "count_many": "{{count}} pieces",
+    "count_other": "{{count}} pieces",
+    "count_zero": "No pieces",
+    "empty": "No pieces in this category right now.",
+    "code": "Code {{code}}"
+  },
+  "product": {
+    "addNamed": "Add {{name}} to cart",
+    "add": "Add to cart",
+    "adding": "Adding...",
+    "added": "Added to cart",
+    "soldOut": "Sold out",
+    "soldOutNote": "This piece is sold out for now. Ask us on WhatsApp if it is coming back.",
+    "askSoldOut": "Ask about it on WhatsApp",
+    "orderNow": "Order it on WhatsApp",
+    "back": "Back to shop",
+    "view": "View {{name}}",
+    "photoAlt": "{{name}}, photo {{n}}",
+    "photoOf": "Photo {{n}} of {{total}}",
+    "showPhoto": "Show photo {{n}}",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "plating": "Gold-tone plated, not real gold.",
+    "related": "From the same category",
+    "notFoundTitle": "This piece does not exist",
+    "notFoundText": "It may have been removed or its code changed.",
+    "quantity": "Quantity",
+    "spinLabel": "360 degree view of {{name}}. Drag left and right or use the arrow keys to turn it.",
+    "spinHint": "Drag to turn it",
+    "spinLoading": "Loading the spin...",
+    "photosTab": "Photos",
+    "spinTab": "360°"
+  },
+  "cart": {
+    "title": "Your cart",
+    "open": "Open cart",
+    "openCount_one": "Open cart, {{count}} item",
+    "openCount_two": "Open cart, {{count}} items",
+    "openCount_few": "Open cart, {{count}} items",
+    "openCount_many": "Open cart, {{count}} items",
+    "openCount_other": "Open cart, {{count}} items",
+    "openCount_zero": "Open cart, empty",
+    "close": "Close cart",
+    "empty": "Your cart is empty",
+    "emptyText": "Browse the shop and add the pieces you love.",
+    "browse": "Go to shop",
+    "remove": "Remove {{name}} from cart",
+    "increase": "Add one more {{name}}",
+    "decrease": "Remove one {{name}}",
+    "qtyOf": "Quantity of {{name}}",
+    "each": "each",
+    "subtotal": "Total",
+    "shippingNote": "Delivery fees are agreed on WhatsApp, by governorate.",
+    "shippingFee": "Delivery: {{fee}}",
+    "payNote": "Payment by InstaPay after your order is confirmed.",
+    "order": "Order on WhatsApp",
+    "opening": "Opening WhatsApp...",
+    "notAvailable": "Ordering not available yet",
+    "unavailableItem": "This piece is not available right now and will not be included in the order.",
+    "clear": "Empty cart",
+    "added": "{{name}} added to cart"
+  },
+  "wa": {
+    "greeting": "Hello {{brand}}, I would like to order:",
+    "line": "• Code {{code}} | {{name}} | Qty: {{qty}} | {{price}} each = {{lineTotal}}",
+    "total": "Total: {{total}}",
+    "shippingUnknown": "(delivery not included)",
+    "shippingFee": "Delivery: {{fee}}",
+    "grandTotal": "Total with delivery: {{total}}",
+    "payment": "Payment: InstaPay after the order is confirmed",
+    "single": "Hello {{brand}}, I would like to order code {{code}} | {{name}} | {{price}}",
+    "askSoldOut": "Hello {{brand}}, will code {{code}} | {{name}} be back in stock?",
+    "hello": "Hello {{brand}}, I have a question:"
+  },
+  "price": {
+    "currency": "EGP"
+  },
+  "footer": {
+    "plating": "All Mirva Jewels pieces are gold-tone plated, not real gold.",
+    "rights": "© {{year}} Mirva Jewels",
+    "made": "Cairo, Egypt"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The link may have changed. Go back home or to the shop.",
+    "home": "Home"
+  },
+  "image": {
+    "fallback": "Image not available right now"
+  }
+}
