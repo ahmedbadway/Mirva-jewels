@@ -1,74 +1,70 @@
-# Project: [Project Name]
+# Project: Mirva Jewels
 
-> Project brief for this client. Fill what you know; leave the rest empty.
-> Claude reads this after CLAUDE.md. Anything written here wins over CLAUDE.md for this project.
+> Project brief for this client. Anything written here wins over CLAUDE.md for this project.
 
 ---
 
 ## 👤 Client
-- **Name (Arabic / English):**
-- **Field:** (e.g. dental clinic, perfume brand, interior studio)
-- **City:**
-- **Years of experience:**
-- **Target audience:** (who visits the site, age, what they want)
-- **What makes them different:** (1-2 lines)
+- **Name (Arabic / English):** ميرفا جولز / Mirva Jewels
+- **Field:** women's gold-tone plated accessories: bangles, bracelets, sets, necklaces, in Italian, Gulf and Egyptian styles
+- **City:** Cairo, delivers to all Egyptian governorates
+- **Owner:** an Egyptian mother who puts years of taste into choosing every piece
+- **Target audience:** new brides and Gen Z girls
+- **What makes them different:** every piece is hand-picked by the owner's eye; Italian, Gulf and Egyptian styles in one place
+
+### Hard content rules
+- NEVER claim real gold, a karat (عيار), or solid gold. Always "gold-tone plated / مطلي بلون الدهب"
+- NEVER name other brands (products 3 and 12 were renamed from a brand name to "باروك / Baroque")
+- Never write review text. Reviews are real WhatsApp screenshots only (`assets/reviews/`)
 
 ---
 
 ## 📱 Contact & Social
-- **WhatsApp (international, digits only, e.g. 201001234567):**
-- **Phone:**
-- **Email:**
-- **Instagram:**
-- **TikTok:**
-- **Facebook:**
-- **Google Maps link / address:**
-- **Old website:**
+- **WhatsApp:** 201036318517
+- **Phone:** +20 103 631 8517
+- **Email:** Mervatoraby52@gmail.com
+- **Instagram:** https://instagram.com/mirva_jewels
+- **TikTok:** https://tiktok.com/@mirvajewels
+- **Facebook:** https://facebook.com/share/1FaHzqRoyg/
+- **InstaPay handle:** [PLACEHOLDER] (sent on WhatsApp after the order is confirmed)
+- **Delivery fee:** [PLACEHOLDER] (set per governorate on WhatsApp)
 
 ---
 
 ## 🎨 Brand
-- **Logo:** provided / needs design
-- **Brand colors:** (hex if known, or "pick for me")
-- **Vibe:** (e.g. premium, friendly, medical, luxury, playful)
-- **Design direction:** auto / soft / minimalist / brutalist / awwwards
-- **Motion level:** minimal / medium / rich
-- **Default language on first visit:** ar / en
-- **Default theme on first visit:** system / light / dark
-- **Fonts:** (leave empty to let Claude pick an Arabic + Latin pair)
-- **Reference sites he likes:**
-- **Things he does NOT want:**
-
-> Fixed by CLAUDE.md for every site, no need to write here: Arabic + English, RTL, light + dark mode, client image system, auto WebP.
+- **Logo:** "MJ" gold monogram. Interim SVG at `assets/logo/logo.svg` until the real file is uploaded with the same name
+- **Brand colors:** deep ink-plum/black background, warm gold accent
+- **Vibe:** luxurious and deep
+- **Design direction:** Taste alone. Glassmorphism over a dark deep background with gold accents. 12-16px radius cap
+- **Motion level:** medium. Concept: "the gold chain" drawn on scroll on Home; each section is a charm that lights up
+- **Default language on first visit:** ar
+- **Default theme on first visit:** dark (brand). Light = warm ivory/champagne glass
+- **Fonts:** Alexandria (Arabic) + Bodoni Moda (Latin display) + Manrope (Latin body), self-hosted
+- **Performance:** must stay smooth on mid-range Android. Real backdrop blur only on nav, drawer, hero and section panels; shop cards are "faux glass" (no blur). No Motion/Lenis
+- **Things he does NOT want:** online payment, accounts, backend, removing photo backgrounds
 
 ---
 
 ## 📄 Pages & Content
-- **Pages:** (e.g. Home, About, Services, Gallery, Contact)
-- **Main CTA:** (e.g. Book on WhatsApp, Call, Order)
-- **Contact method:** WhatsApp button / EmailJS form / both
-- **Services or products:** (list, with prices if shown)
-- **Copy (text):** provided by client / Claude writes it (Arabic + English)
-- **Testimonials:** provided / not needed
-- **Gallery / portfolio items:** (how many, which categories)
+- **Routes:** `#/` Home (hero, story, how-to-order, reviews teaser, contact clasp) · `#/shop` · `#/product/<code>` · `#/reviews` · `#/how-to-order` and `#/contact` (scroll to that charm on Home)
+- **Main CTA:** cart → "اطلبي على واتساب" (prefilled Arabic order message to wa.me/201036318517)
+- **Payment:** InstaPay after the order is confirmed on WhatsApp. No online payment
+- **Products:** 12, edited by hand in `products/<code>/info.txt` + photos `1.jpg, 2.jpg...`, optional `spin/01.webp...` for a 360° viewer
+- **Copy:** Egyptian colloquial Arabic written by Claude + full English (every section, products included)
+
+### Product list (code, name, EGP)
+1 غوايش الدوريكا والحمصات المفرغة 180 · 2 إسورة البامبو المنقوشة 350 · 3 إسورة الميدالية الباروك بمفصلة 350 · 4 غويشة شبك خليجي مفرغة 350 · 5 عقد الشال بالليرة 680 · 6 غوايش البامبو المزخرفة 180 · 7 طقم الثريا (الشلال) 880 · 8 طقم إسورة ورق الشجر + خاتم 380 · 9 طقم إسورة وخاتم الدوامة 380 · 10 انسيال Extra 380 · 11 طقم كف عريض مفرغ + خاتم 650 · 12 إسورة عريضة مفرغة باروك + خاتم 650
 
 ---
 
 ## 🖼️ Images & Media
-- **Photos:** provided / placeholders until client uploads
-- **Videos:** provided / not needed (hero video? yes / no)
-- **Who uploads images later:** client (GitHub collaborator) / me
-- **Client's GitHub username (if he uploads):**
+- **Photos:** placeholders (product number on a dark glass card) until the owner uploads
+- **Hero video:** `assets/video/hero.mp4` (owner adds it; logo poster until then). Keep it under ~8 MB, 720p, no audio
+- **Who uploads later:** the owner / Ahmed, directly on GitHub. The build (`scripts/build-products.mjs`) converts everything to WebP
 
 ---
 
 ## 🚀 Delivery
-- **Platform:** GitHub Pages / Vercel / Netlify
-- **Domain:** client's own (write it) / GitHub Pages link for now
-- **EmailJS:** yes / no
-- **Deadline:**
-
----
-
-## 💬 Notes
-(anything else about the client or the project)
+- **Platform:** GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`), on every push to `main`
+- **Domain:** GitHub Pages link for now
+- **EmailJS:** no
