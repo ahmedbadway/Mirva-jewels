@@ -72,7 +72,12 @@ export default function ProductPage({ code }) {
 
         <div className="lg:pt-10">
           <p className="text-sm text-accent">
-            {localized(product.category, lng)} <span className="text-muted">·</span> <span className="text-muted">{t("shop.code", { code: product.code })}</span>
+            {localized(product.category, lng) && (
+              <>
+                {localized(product.category, lng)} <span className="text-muted">·</span>{" "}
+              </>
+            )}
+            <span className="text-muted">{t("shop.code", { code: product.code })}</span>
           </p>
           <h1 className="font-display mt-2 text-[clamp(1.9rem,5vw,3rem)] leading-tight text-text">{name}</h1>
           <p className="font-display mt-4 text-3xl text-accent">
@@ -108,7 +113,7 @@ export default function ProductPage({ code }) {
           </h2>
           <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {related.map((p) => (
-              <li key={p.code}>
+              <li key={p.code} className="flex">
                 <ProductCard product={p} />
               </li>
             ))}

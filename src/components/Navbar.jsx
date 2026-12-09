@@ -39,7 +39,7 @@ export default function Navbar() {
       <div className="glass mx-auto flex h-16 max-w-6xl items-center gap-2 rounded-2xl ps-3 pe-2 sm:ps-4">
         <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={t("brand.homeLink")}>
           <Logo className="h-10 w-10" decorative eager />
-          <span className="font-display text-lg leading-none tracking-wide text-text" lang="en" style={{ fontFamily: "var(--font-display-en)", fontWeight: 500 }}>
+          <span className="font-display hidden text-lg leading-none tracking-wide text-text min-[420px]:inline" lang="en" style={{ fontFamily: "var(--font-display-en)", fontWeight: 500 }}>
             Mirva Jewels
           </span>
         </Link>
@@ -64,8 +64,8 @@ export default function Navbar() {
         </nav>
 
         <div className="ms-auto flex items-center gap-0.5 lg:ms-0">
-          <LangSwitch className="hidden sm:inline-flex" />
-          <ThemeToggle className="hidden sm:inline-grid" />
+          <LangSwitch />
+          <ThemeToggle />
           <CartButton />
           <button
             type="button"
@@ -117,10 +117,6 @@ export default function Navbar() {
               ))}
             </ul>
           </nav>
-          <div className="mt-5 flex items-center justify-between">
-            <LangSwitch className="btn-ghost border border-line" />
-            <ThemeToggle />
-          </div>
         </div>
       </dialog>
     </header>

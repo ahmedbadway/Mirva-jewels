@@ -12,7 +12,7 @@ export default function ProductCard({ product, eager = false }) {
   const soldOut = !product.available || typeof product.price !== "number";
 
   return (
-    <article className="glass-faux group relative flex flex-col overflow-hidden rounded-2xl">
+    <article className="glass-faux group relative flex w-full flex-col overflow-hidden rounded-2xl">
       <Link to={`/product/${product.code}`} className="block rounded-t-2xl" aria-label={t("product.view", { name })}>
         <div className="relative overflow-hidden">
           <SmartImage

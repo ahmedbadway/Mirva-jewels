@@ -59,9 +59,7 @@ export default function ShopPage() {
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
           {list.map((p, i) => (
             <li key={p.code} className="flex">
-              <div className="w-full">
-                <ProductCard product={p} eager={i < 4} />
-              </div>
+              <ProductCard product={p} eager={i < 4} />
             </li>
           ))}
         </ul>

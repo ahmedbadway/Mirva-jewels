@@ -11,6 +11,8 @@ export default function Gallery({ photos, name }) {
   const slideRefs = useRef([]);
   const [active, setActive] = useState(0);
   const total = photos.length;
+  const many = total > 1;
+  const stripFocus = many ? 0 : undefined;
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -45,7 +47,7 @@ export default function Gallery({ photos, name }) {
         <div
           ref={stripRef}
           className="snap-strip flex overflow-x-auto rounded-2xl"
-          tabIndex={total > 1 ? 0 : undefined}
+          tabIndex={stripFocus}
           onKeyDown={total > 1 ? onKey : undefined}
           aria-roledescription={total > 1 ? "carousel" : undefined}
           aria-label={name}

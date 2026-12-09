@@ -5,7 +5,7 @@ import { asset } from "../utils/Images.js";
 
 /*
  * Drag-to-rotate 360° viewer for products/<code>/spin/01.webp, 02.webp ...
- * - frames are drawn on a canvas (no flicker from swapping <img> sources)
+ * - frames are drawn on a canvas (no flicker from swapping image sources)
  * - drag with inertia, arrow keys, slow auto-spin that pauses on touch and off-screen
  * - prefers-reduced-motion: no auto-spin, no inertia
  * - if a frame fails to load, onFail() switches the page back to the photo gallery

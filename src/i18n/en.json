@@ -108,6 +108,7 @@
     "code": "Code {{code}}"
   },
   "product": {
+    "addNamed": "Add {{name}} to cart",
     "add": "Add to cart",
     "adding": "Adding...",
     "added": "Added to cart",
