@@ -4,7 +4,7 @@ import { ArrowUpRight, WhatsappLogo } from "@phosphor-icons/react";
 import { Link, useRoute } from "../router/Router.jsx";
 import { products, productsByCode, reviews } from "../data/Catalog.js";
 import Config from "../data/Config.js";
-import { useBackdrop } from "../utils/Backdrop.js";
+import { useBackdrop, useBackdropRefused } from "../utils/Backdrop.js";
 import { helloMessage, waLink } from "../utils/WhatsApp.js";
 import SideChain from "../components/SideChain.jsx";
 import ChainRow from "../components/ChainRow.jsx";
@@ -27,13 +27,14 @@ function featuredPieces() {
 function Hero() {
   const { t } = useTranslation();
   const backdrop = useBackdrop();
+  const refused = useBackdropRefused();
 
   return (
     <section id="top" aria-labelledby="hero-title" className="relative flex min-h-[100dvh] flex-col overflow-hidden">
       {/* The brand video plays behind the whole site (SiteBackdrop) and shows clear here.
-          Without one (no file yet, or Save-Data), the monogram stands in. */}
+          Without one (no file yet, Save-Data, or a phone that refused to start it), the monogram stands in. */}
       <div className="absolute inset-0" aria-hidden="true">
-        {backdrop === "none" && (
+        {(backdrop === "none" || refused) && (
           <div className="flex h-full w-full items-start justify-center pt-[14dvh] lg:items-center lg:justify-end lg:pe-[8vw] lg:pt-0">
             <Logo className="w-[min(42vw,230px)] opacity-90 lg:w-[min(32vw,430px)]" sizes="(min-width: 1024px) min(32vw, 430px), min(42vw, 230px)" decorative eager />
           </div>

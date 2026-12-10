@@ -1,16 +1,18 @@
 import { useTranslation } from "react-i18next";
 import { Pause, Play } from "@phosphor-icons/react";
-import { toggleBackdrop, useBackdrop } from "../utils/Backdrop.js";
+import { toggleBackdrop, useBackdrop, useBackdropRefused } from "../utils/Backdrop.js";
 
 /**
  * Pauses the background video. A loop that runs beside the content needs a way to stop it
  * (WCAG 2.2.2); the choice is remembered. Hidden when there is nothing moving to stop.
+ * While the phone refuses to start the video on its own, it is a play button that starts it.
  */
 export default function VideoToggle({ className = "", row = false }) {
   const { t } = useTranslation();
   const mode = useBackdrop();
+  const refused = useBackdropRefused();
   if (mode !== "playing" && mode !== "paused") return null;
-  const playing = mode === "playing";
+  const playing = mode === "playing" && !refused;
   const label = playing ? t("video.pause") : t("video.play");
   const Icon = playing ? Pause : Play;
   // in the phone menu: a labelled row, for screens too narrow to fit it in the bar

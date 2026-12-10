@@ -1,5 +1,5 @@
 // The brand video behind every page (components/SiteBackdrop.jsx). One decision, shared by the
-// backdrop, the hero (it shows the monogram when there is no video) and the pause button.
+// backdrop, the hero (it shows the monogram when there is no video to see) and the pause button.
 import { useSyncExternalStore } from "react";
 import { media } from "../data/Catalog.js";
 import { readStore, writeStore } from "./Storage.js";
@@ -22,17 +22,30 @@ function read() {
 }
 
 let mode = read();
+// While the browser refuses to start the video on its own (iPhone Low Power Mode does, for every
+// video), this holds the function that tries again. Any tap or key from the visitor may start it.
+let retry = null;
+
+const notify = () => listeners.forEach((fn) => fn());
 
 function set(next) {
   if (next === mode) return;
   mode = next;
-  listeners.forEach((fn) => fn());
+  notify();
+}
+
+/** SiteBackdrop: the video was refused (pass the function that tries again) or plays (null). */
+export function setBackdropRefused(fn) {
+  if (fn === retry) return;
+  retry = fn;
+  notify();
 }
 
 window.matchMedia(REDUCE).addEventListener("change", () => set(read()));
 
-/** The pause button: playing <-> paused. */
+/** The pause button: playing <-> paused. While the video is refused, it is a play button. */
 export function toggleBackdrop() {
+  if (retry) return retry();
   if (mode !== "playing" && mode !== "paused") return;
   const next = mode === "playing" ? "paused" : "playing";
   writeStore(PAUSE_KEY, next);
@@ -45,3 +58,5 @@ function subscribe(fn) {
 }
 
 export const useBackdrop = () => useSyncExternalStore(subscribe, () => mode);
+/** True while the video should play but the browser refused to start it */
+export const useBackdropRefused = () => useSyncExternalStore(subscribe, () => retry !== null);
