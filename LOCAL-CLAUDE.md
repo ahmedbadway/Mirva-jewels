@@ -35,14 +35,14 @@
 - **Logo:** "MJ" gold monogram. Interim SVG at `assets/logo/logo.svg` until the real file is uploaded with the same name
 - **Brand colors:** black and gold only. Dark (default) = near-black onyx + gold. Light = pearl with ink text + antique gold. No plum, no pink (Ahmed, Dec 2026 redesign)
 - **Vibe:** luxurious and deep
-- **Design direction:** Taste alone. Black + gold, a realistic gold cable chain as the spine of the site
+- **Design direction:** Taste alone. Black + gold, a fine twisted gold rope chain as the spine of the site (Ahmed asked for a fine rope chain with more life, Dec 2026)
 - **Shape rule:** everything pressable is a pill or a circle; every surface (cards, panels, images) is 14px (`rounded-card`)
-- **Motion level:** medium-high. "The gold chain": a cable chain down the side of Home and Shop that grows as you scroll (pure CSS scroll-driven animation; drawn in full where unsupported or with reduced motion). Each section hangs on it as a charm (drop, coin, locket, numbered medallions, onyx bezel, lobster clasp at the end) that lights and swings once. Inner pages get a fine chain at the edge
+- **Motion level:** medium-high. "The gold chain": a fine twisted rope down the side of Home and Shop, painted on canvas (`src/utils/RopeChain.js` + `RopePainter.js`, no library). It drapes between the charms in soft S-curves and grows as you read (its tip follows 62% of the viewport); its free end swings like a hanging chain. Each section hangs on it as a charm (drop, coin, locket, numbered medallions, onyx bezel, lobster clasp at the end) that catches the rope, lights, swings once, then dangles in sympathy. Scrolling makes it sway; it settles about 2 s after you stop. A glint runs down it every 5-7 s; a mouse crossing it plucks it. "Mirva's picks" hang from the same rope (a festoon), tied to the side rope on wide screens. Inner pages get a fine straight rope at the edge. Reduced motion: the whole rope, still, every charm lit
 - **Buttons:** gold bar with a light sweep, onyx in a gold bezel whose rim turns on hover, a gold glint where the finger presses; add to cart flies the photo into the bag (pattern from motion.dev "Add to basket" on 21st.dev)
 - **Default language on first visit:** ar
 - **Default theme on first visit:** dark (brand)
 - **Fonts:** Alyamama (Arabic display) + Marcellus (Latin display) + IBM Plex Sans Arabic (body, Arabic + Latin), self-hosted in `public/fonts/`
-- **Performance:** must stay smooth on mid-range Android. Real backdrop blur only on nav, drawer, hero panel, menu and toast. No Motion/Lenis; the chain growth is CSS, charms use one IntersectionObserver
+- **Performance:** must stay smooth on mid-range Android. Real backdrop blur only on nav, drawer, hero panel, menu and toast. No Motion/Lenis. The rope runs one rAF loop only while something moves (nothing is drawn when idle) on canvas tiles that scroll natively; budget: median frame under 3 ms with the CPU slowed 4x (measured 1.9 ms on a phone layout)
 - **Things he does NOT want:** online payment, accounts, backend, removing photo backgrounds
 
 ---
