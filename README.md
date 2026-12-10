@@ -9,7 +9,7 @@ npm run build    # production build into dist/
 npm run lint
 ```
 
-Client-editable settings (WhatsApp, email, social links, InstaPay, delivery fee, default language/theme): `src/data/Config.js`.
+Client-editable settings (WhatsApp, email, social links, InstaPay, delivery fee, default language/theme, featured pieces): `src/data/Config.js`.
 
 ---
 
@@ -80,7 +80,17 @@ products/
 | `assets/video/` | فيديو الصفحة الرئيسية باسم `hero.mp4`. **أقل من 8 ميجا**، 720p، من غير صوت. لحد ما يترفع، اللوجو بيظهر مكانه |
 | `assets/` | (اختياري) `og-image.jpg` مقاس 1200 × 630، دي الصورة اللي بتظهر لما حد يبعت لينك الموقع على واتساب |
 
-### 7. لو حاجة مظهرتش
+### 7. «مختارات ميرفا» في الصفحة الرئيسية
+
+القطع اللي بتظهر متعلقة على السلسلة في الصفحة الرئيسية بتتحدد من ملف `src/data/Config.js`، في السطر ده:
+
+```js
+featured: [7, 5, 4, 3],
+```
+
+دي أكواد المنتجات بالترتيب (لحد 4 قطع). غيري الأرقام ← **Commit changes**. لو قطعة منهم `متاح: لا` مش هتظهر، ولو سبتي القوسين فاضيين `[]` بتظهر أول القطع المتاحة.
+
+### 8. لو حاجة مظهرتش
 
 - استني حوالي دقيقتين بعد الـ Commit، وبعدين اعملي Refresh. الصورة القديمة ممكن تفضل ظاهرة لحد 10 دقايق.
 - لو في غلطة في الأسماء، هتلاقي تحذير أصفر في تبويب **Actions** على GitHub بيقولك بالظبط إيه الملف اللي محتاج يتصلح.

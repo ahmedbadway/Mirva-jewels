@@ -33,20 +33,23 @@
 
 ## 🎨 Brand
 - **Logo:** "MJ" gold monogram. Interim SVG at `assets/logo/logo.svg` until the real file is uploaded with the same name
-- **Brand colors:** deep ink-plum/black background, warm gold accent
+- **Brand colors:** black and gold only. Dark (default) = near-black onyx + gold. Light = pearl with ink text + antique gold. No plum, no pink (Ahmed, Dec 2026 redesign)
 - **Vibe:** luxurious and deep
-- **Design direction:** Taste alone. Glassmorphism over a dark deep background with gold accents. 12-16px radius cap
-- **Motion level:** medium. Concept: "the gold chain" drawn on scroll on Home; each section is a charm that lights up
+- **Design direction:** Taste alone. Black + gold, a realistic gold cable chain as the spine of the site
+- **Shape rule:** everything pressable is a pill or a circle; every surface (cards, panels, images) is 14px (`rounded-card`)
+- **Motion level:** medium-high. "The gold chain": a cable chain down the side of Home and Shop that grows as you scroll (pure CSS scroll-driven animation; drawn in full where unsupported or with reduced motion). Each section hangs on it as a charm (drop, coin, locket, numbered medallions, onyx bezel, lobster clasp at the end) that lights and swings once. Inner pages get a fine chain at the edge
+- **Buttons:** gold bar with a light sweep, onyx in a gold bezel whose rim turns on hover, a gold glint where the finger presses; add to cart flies the photo into the bag (pattern from motion.dev "Add to basket" on 21st.dev)
 - **Default language on first visit:** ar
-- **Default theme on first visit:** dark (brand). Light = warm ivory/champagne glass
-- **Fonts:** Alexandria (Arabic) + Bodoni Moda (Latin display) + Manrope (Latin body), self-hosted
-- **Performance:** must stay smooth on mid-range Android. Real backdrop blur only on nav, drawer, hero and section panels; shop cards are "faux glass" (no blur). No Motion/Lenis
+- **Default theme on first visit:** dark (brand)
+- **Fonts:** Alyamama (Arabic display) + Marcellus (Latin display) + IBM Plex Sans Arabic (body, Arabic + Latin), self-hosted in `public/fonts/`
+- **Performance:** must stay smooth on mid-range Android. Real backdrop blur only on nav, drawer, hero panel, menu and toast. No Motion/Lenis; the chain growth is CSS, charms use one IntersectionObserver
 - **Things he does NOT want:** online payment, accounts, backend, removing photo backgrounds
 
 ---
 
 ## 📄 Pages & Content
-- **Routes:** `#/` Home (hero, story, how-to-order, reviews teaser, contact clasp) · `#/shop` · `#/product/<code>` · `#/reviews` · `#/how-to-order` and `#/contact` (scroll to that charm on Home)
+- **Routes:** `#/` Home (hero, "Mirva's picks" hanging from a draped chain, story, how-to-order, reviews teaser, contact clasp) · `#/shop` (one group per category on the side chain, sticky filter chips, clasp + WhatsApp at the end) · `#/product/<code>` · `#/reviews` · `#/how-to-order` and `#/contact` (scroll to that charm on Home)
+- **Featured pieces:** `featured` codes in `src/data/Config.js` (up to 4)
 - **Main CTA:** cart → "اطلبي على واتساب" (prefilled Arabic order message to wa.me/201036318517)
 - **Payment:** InstaPay after the order is confirmed on WhatsApp. No online payment
 - **Products:** 12, edited by hand in `products/<code>/info.txt` + photos `1.jpg, 2.jpg...`, optional `spin/01.webp...` for a 360° viewer
@@ -58,7 +61,7 @@
 ---
 
 ## 🖼️ Images & Media
-- **Photos:** placeholders (product number on a dark glass card) until the owner uploads
+- **Photos:** placeholders (product number in gold on onyx) until the owner uploads
 - **Hero video:** `assets/video/hero.mp4` (owner adds it; logo poster until then). Keep it under ~8 MB, 720p, no audio
 - **Who uploads later:** the owner / Ahmed, directly on GitHub. The build (`scripts/build-products.mjs`) converts everything to WebP
 

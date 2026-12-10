@@ -167,7 +167,7 @@ export default function SpinViewer({ spin, name, onFail }) {
     <div className="relative">
       <div
         ref={boxRef}
-        className={`relative cursor-grab touch-pan-y overflow-hidden rounded-2xl bg-surface-2 select-none active:cursor-grabbing ${ready ? "" : "img-wait"}`}
+        className={`relative cursor-grab touch-pan-y overflow-hidden rounded-card bg-surface-2 select-none active:cursor-grabbing ${ready ? "" : "img-wait"}`}
         style={{ aspectRatio: `${spin.w} / ${spin.h}` }}
         role="img"
         aria-roledescription="360"

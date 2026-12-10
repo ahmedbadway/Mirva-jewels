@@ -44,7 +44,7 @@ export default function CartDrawer() {
         if (e.target === e.currentTarget) cart.close();
       }}
     >
-      <div className="glass flex h-full flex-col rounded-none border-y-0 border-e-0 sm:rounded-s-2xl">
+      <div className="glass flex h-full flex-col rounded-none border-y-0 border-e-0 sm:rounded-s-card">
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
           <h2 id="cart-title" className="font-display text-2xl text-text">
             {t("cart.title")}
@@ -70,7 +70,7 @@ export default function CartDrawer() {
                 const name = p ? localized(p.name, lng) : `#${line.code}`;
                 return (
                   <li key={line.code} className="flex gap-3 border-b border-line py-4">
-                    <div className="w-20 shrink-0 overflow-hidden rounded-xl">
+                    <div className="w-20 shrink-0 overflow-hidden rounded-card">
                       <SmartImage photo={p?.photos[0]} alt={name} sizes="80px" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col gap-1">

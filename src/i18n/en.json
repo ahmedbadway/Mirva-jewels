@@ -38,6 +38,10 @@
     "how": "How to order",
     "videoLabel": "Video of Mirva Jewels pieces"
   },
+  "featured": {
+    "title": "Mirva's picks",
+    "lead": "A few of the pieces we love. The rest are waiting in the shop."
+  },
   "story": {
     "title": "Every piece passed a mother's eye",
     "p1": "Mirva Jewels began at home, with an Egyptian woman who spent years choosing accessories for her daughters, her family and their friends, until her taste became the one everyone asked before a wedding.",
@@ -59,9 +63,7 @@
     "step2Title": "Send your cart on WhatsApp",
     "step2Text": "Tap \"Order on WhatsApp\" and the message writes itself, with codes, prices and the total.",
     "step3Title": "Pay by InstaPay, then receive",
-    "step3Text": "Once we confirm your order with you, pay by InstaPay and it is delivered to any governorate.",
-    "stepLabel": "Step {{n}}",
-    "cta": "Start in the shop"
+    "step3Text": "Once we confirm your order with you, pay by InstaPay and it is delivered to any governorate."
   },
   "reviewsTeaser": {
     "title": "Straight from WhatsApp",
@@ -105,7 +107,8 @@
     "count_other": "{{count}} pieces",
     "count_zero": "No pieces",
     "empty": "No pieces in this category right now.",
-    "code": "Code {{code}}"
+    "code": "Code {{code}}",
+    "other": "More pieces"
   },
   "product": {
     "addNamed": "Add {{name}} to cart",

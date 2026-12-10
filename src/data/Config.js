@@ -46,6 +46,10 @@ const Config = {
 
   // أقصى عدد من القطعة الواحدة في السلة / Max quantity of one item in the cart
   maxQuantity: 20,
+
+  // أكواد القطع اللي تظهر في "مختارات ميرفا" في الصفحة الرئيسية (لحد 4)، بالترتيب ده. لو فاضية بتظهر أول القطع المتاحة
+  // Product codes shown in "Mirva's picks" on the home page (up to 4), in this order. Empty = the first pieces in stock
+  featured: [7, 5, 4, 3],
 };
 
 export default Config;

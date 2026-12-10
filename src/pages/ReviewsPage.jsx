@@ -34,7 +34,7 @@ export default function ReviewsPage() {
             <li key={r.id} className="mb-3 break-inside-avoid sm:mb-4">
               <button
                 type="button"
-                className="block w-full overflow-hidden rounded-xl border border-line transition-transform duration-200 active:scale-[0.98]"
+                className="block w-full overflow-hidden rounded-card border border-line transition-transform duration-200 active:scale-[0.98]"
                 onClick={() => setOpenIdx(i)}
                 aria-label={t("reviews.open", { n: i + 1 })}
                 aria-haspopup="dialog"
@@ -61,7 +61,7 @@ export default function ReviewsPage() {
       >
         {current && (
           <div className="relative">
-            <img src={asset(current.src)} alt={t("reviews.shotAlt", { n: openIdx + 1 })} width={current.w} height={current.h} className="max-h-[88dvh] w-auto rounded-xl object-contain" />
+            <img src={asset(current.src)} alt={t("reviews.shotAlt", { n: openIdx + 1 })} width={current.w} height={current.h} className="max-h-[88dvh] w-auto rounded-card object-contain" />
             <button type="button" className="icon-btn glass absolute end-2 top-2" onClick={() => setOpenIdx(null)} aria-label={t("reviews.close")}>
               <X size={20} aria-hidden="true" />
             </button>

@@ -1,7 +1,7 @@
 import { writeStore } from "./Storage.js";
 
 export const THEME_KEY = "mirva.theme";
-const THEME_COLOR = { dark: "#140d14", light: "#f6efe4" };
+const THEME_COLOR = { dark: "#0d0c0a", light: "#f8f7f4" };
 
 export function currentTheme() {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";

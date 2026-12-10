@@ -1,32 +1,21 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, WhatsappLogo } from "@phosphor-icons/react";
 import { Link, useRoute } from "../router/HashRouter.jsx";
-import { media, reviews } from "../data/Catalog.js";
+import { media, products, productsByCode, reviews } from "../data/Catalog.js";
+import Config from "../data/Config.js";
 import { asset } from "../utils/Images.js";
 import { helloMessage, waLink } from "../utils/WhatsApp.js";
-import ChainSvg from "../components/ChainSvg.jsx";
-import Charm from "../components/Charm.jsx";
+import SideChain from "../components/SideChain.jsx";
+import ChainRow from "../components/ChainRow.jsx";
+import Station from "../components/Station.jsx";
+import FeaturedShelf from "../components/FeaturedShelf.jsx";
 import Logo from "../components/Logo.jsx";
 import SmartImage from "../components/SmartImage.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { useChannels } from "../components/ContactChannels.jsx";
 
-/*
- * Layout grid shared by every charm section:
- *  phones:  [chain column 48px | content]
- *  desktop: [content | chain column | content], sides alternate
- */
-function ChainSection({ id, side = "start", charm, children, labelledBy }) {
-  return (
-    <section id={id} aria-labelledby={labelledBy} className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:py-28">
-      <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-x-3 lg:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)] lg:gap-x-0">
-        <div className="col-start-1 row-start-1 flex justify-center pt-1 lg:col-start-2">{charm}</div>
-        <div className={`reveal col-start-2 row-start-1 ${side === "start" ? "lg:col-start-1" : "lg:col-start-3"}`}>{children}</div>
-      </div>
-    </section>
-  );
-}
+const H2 = "font-display text-[clamp(1.9rem,4.6vw,3rem)] text-text";
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -39,6 +28,12 @@ function useReducedMotion() {
   return reduced;
 }
 
+/** Config.featured codes that exist and are in stock; the first pieces of the shop if none are set. */
+function featuredPieces() {
+  const chosen = (Config.featured || []).map((c) => productsByCode.get(String(c).trim())).filter((p) => p && p.available);
+  return (chosen.length ? chosen : products.filter((p) => p.available)).slice(0, 4);
+}
+
 function Hero() {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
@@ -46,46 +41,66 @@ function Hero() {
   const playVideo = !!media.video && !reduced && !saveData;
 
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative z-10 flex min-h-[100dvh] flex-col overflow-hidden">
-      {/* Background: looping muted video, or the monogram as poster until the video exists */}
-      <div className="absolute inset-0 -z-10">
-        {/* the monogram is the poster: visible until the video paints, and instead of it when there is none */}
-        <div className="flex h-full w-full items-start justify-center pt-[13dvh] lg:items-center lg:justify-end lg:pe-[8vw] lg:pt-0">
-          <Logo className="w-[min(44vw,240px)] opacity-90 lg:w-[min(36vw,480px)]" decorative eager />
+    <section id="top" aria-labelledby="hero-title" className="relative flex min-h-[100dvh] flex-col overflow-hidden">
+      {/* Background: looping muted video, or the monogram as its poster until a video exists */}
+      <div className="absolute inset-0">
+        <div className="flex h-full w-full items-start justify-center pt-[14dvh] lg:items-center lg:justify-end lg:pe-[8vw] lg:pt-0">
+          <Logo className="w-[min(42vw,230px)] opacity-90 lg:w-[min(32vw,430px)]" decorative eager />
         </div>
         {playVideo && (
           <video className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline preload="metadata" aria-label={t("hero.videoLabel")}>
             <source src={asset(media.video.src)} type={media.video.type} />
           </video>
         )}
-        {/* Scrim, tuned per theme through --scrim */}
+        {/* scrim, tuned per theme through --scrim */}
         <div className="absolute inset-0 bg-gradient-to-t from-surface via-[var(--scrim)] to-transparent" />
       </div>
 
-      <div className="mx-auto mt-auto w-full max-w-6xl px-4 pb-8 pt-[42dvh] sm:px-6 lg:pb-16 lg:pt-28">
-        <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-x-3 lg:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)] lg:gap-x-0">
-          <div className="glass col-start-2 row-start-1 max-w-xl rounded-2xl p-6 sm:p-8 lg:col-span-1 lg:col-start-1">
-            <p className="mb-3 text-sm font-medium tracking-wide text-accent">{t("hero.kicker")}</p>
-            <h1 id="hero-title" className="font-display text-[clamp(2.1rem,7vw,4.25rem)] leading-[1.12] text-text">
+      <div className="chain-wrap relative mt-auto w-full pb-10 pt-[40dvh] lg:pb-20 lg:pt-28">
+        <ChainRow station={<Station kind="drop" size="lg" />}>
+          <div className="hero-panel glass max-w-xl rounded-card p-6 sm:p-8">
+            <p className="text-sm text-accent">{t("hero.kicker")}</p>
+            <h1 id="hero-title" className="font-display mt-2 text-[clamp(2.2rem,7vw,4.25rem)] text-text">
               {t("hero.title")}
             </h1>
-            <p className="mt-4 max-w-[48ch] text-base text-muted sm:text-lg">{t("hero.lead")}</p>
+            <p className="mt-4 max-w-[46ch] text-base text-muted sm:text-lg">{t("hero.lead")}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to="/shop" className="btn btn-gold">
                 {t("hero.shop")}
                 <ArrowUpRight size={18} weight="bold" className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>
-              <Link to="/how-to-order" className="btn btn-ghost">
+              <Link to="/how-to-order" className="btn btn-bezel">
                 {t("hero.how")}
               </Link>
             </div>
           </div>
-          {/* the pendant: where the chain begins */}
-          <div className="col-start-1 row-start-2 flex justify-center pt-8 lg:col-start-2 lg:row-start-2">
-            <Charm kind="pendant" size={52} />
-          </div>
-        </div>
+        </ChainRow>
       </div>
+    </section>
+  );
+}
+
+function Featured() {
+  const { t } = useTranslation();
+  const pieces = featuredPieces();
+  if (!pieces.length) return null;
+  return (
+    <section id="featured" aria-labelledby="featured-title" className="chain-wrap scroll-mt-24 py-16 lg:py-24">
+      <ChainRow station={<Station kind="coin" />}>
+        <div className="reveal">
+          <h2 id="featured-title" className={H2}>
+            {t("featured.title")}
+          </h2>
+          <p className="mt-3 max-w-[52ch] text-muted">{t("featured.lead")}</p>
+        </div>
+        <div className="mt-6 sm:mt-8">
+          <FeaturedShelf items={pieces} />
+        </div>
+        <Link to="/shop" className="btn btn-gold mt-8">
+          {t("hero.shop")}
+          <ArrowUpRight size={18} weight="bold" className="rtl:-scale-x-100" aria-hidden="true" />
+        </Link>
+      </ChainRow>
     </section>
   );
 }
@@ -94,27 +109,31 @@ function Story() {
   const { t } = useTranslation();
   const points = [1, 2, 3];
   return (
-    <ChainSection id="story" side="end" labelledBy="story-title" charm={<Charm kind="stone" />}>
-      <div className="glass rounded-2xl p-6 sm:p-9">
-        <h2 id="story-title" className="font-display text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight text-text">
-          {t("story.title")}
-        </h2>
-        <p className="mt-5 max-w-[62ch] text-muted">{t("story.p1")}</p>
-        <p className="mt-3 max-w-[62ch] text-muted">{t("story.p2")}</p>
-        <figure className="mt-8 border-s-2 border-accent ps-5">
-          <blockquote className="font-display text-xl leading-relaxed text-text sm:text-2xl">{t("story.quote")}</blockquote>
-          <figcaption className="mt-2 text-sm text-accent">{t("story.quoteBy")}</figcaption>
-        </figure>
-      </div>
-      <dl className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-[auto_1fr] lg:mt-10">
-        {points.map((n) => (
-          <div key={n} className="contents">
-            <dt className="font-medium text-text sm:border-t sm:border-line sm:pt-4">{t(`story.point${n}Title`)}</dt>
-            <dd className="-mt-4 border-b border-line pb-4 text-muted sm:mt-0 sm:border-b-0 sm:border-t sm:pb-0 sm:pt-4">{t(`story.point${n}Text`)}</dd>
+    <section id="story" aria-labelledby="story-title" className="chain-wrap scroll-mt-24 py-16 lg:py-28">
+      <ChainRow station={<Station kind="locket" />}>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+          <div className="reveal">
+            <h2 id="story-title" className={H2}>
+              {t("story.title")}
+            </h2>
+            <p className="mt-5 max-w-[62ch] text-muted">{t("story.p1")}</p>
+            <p className="mt-3 max-w-[62ch] text-muted">{t("story.p2")}</p>
           </div>
-        ))}
-      </dl>
-    </ChainSection>
+          <figure className="reveal lg:self-end">
+            <blockquote className="font-display text-[clamp(1.45rem,3vw,2.05rem)] text-text">{t("story.quote")}</blockquote>
+            <figcaption className="mt-3 text-sm text-accent">{t("story.quoteBy")}</figcaption>
+          </figure>
+        </div>
+        <dl className="reveal mt-12 grid gap-x-10 gap-y-1 border-t border-line pt-8 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-y-6">
+          {points.map((n) => (
+            <Fragment key={n}>
+              <dt className="font-display text-lg text-accent">{t(`story.point${n}Title`)}</dt>
+              <dd className="mb-5 text-muted last:mb-0 sm:mb-0">{t(`story.point${n}Text`)}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      </ChainRow>
+    </section>
   );
 }
 
@@ -122,36 +141,28 @@ function HowTo() {
   const { t } = useTranslation();
   const steps = [1, 2, 3];
   return (
-    <section id="how-to-order" aria-labelledby="how-title" className="relative z-10 mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:py-28">
-      <div className="reveal grid grid-cols-[48px_minmax(0,1fr)] gap-x-3 lg:block">
-        <div className="col-start-2 max-w-2xl lg:mx-auto lg:text-center">
-          <h2 id="how-title" className="font-display text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight text-text">
+    <section id="how-to-order" aria-labelledby="how-title" className="chain-wrap scroll-mt-24 py-16 lg:py-28">
+      <ChainRow>
+        <div className="reveal max-w-2xl">
+          <h2 id="how-title" className={H2}>
             {t("how.title")}
           </h2>
           <p className="mt-3 text-muted">{t("how.lead")}</p>
         </div>
-      </div>
-
-      <ol className="mt-10 grid gap-8 lg:mt-16 lg:grid-cols-3 lg:gap-6">
+      </ChainRow>
+      {/* a vertical timeline: each step is a numbered medallion on the chain */}
+      <ol className="mt-10 flex flex-col gap-10 lg:mt-14 lg:gap-14">
         {steps.map((n) => (
-          <li key={n} className="grid grid-cols-[48px_minmax(0,1fr)] gap-x-3 lg:flex lg:flex-col lg:items-center">
-            <div className="flex justify-center pt-1">
-              <Charm kind="step" n={n} size={48} />
-            </div>
-            <div className="reveal glass rounded-2xl p-5 lg:mt-4 lg:w-full lg:p-7 lg:text-center">
-              <p className="text-sm text-accent">{t("how.stepLabel", { n })}</p>
-              <h3 className="mt-1 text-xl font-semibold text-text">{t(`how.step${n}Title`)}</h3>
-              <p className="mt-2 text-muted">{t(`how.step${n}Text`)}</p>
-            </div>
+          <li key={n}>
+            <ChainRow station={<Station kind="step" n={n} />}>
+              <div className="reveal max-w-xl pt-1 sm:pt-2">
+                <h3 className="font-display text-[clamp(1.35rem,3vw,1.8rem)] text-text">{t(`how.step${n}Title`)}</h3>
+                <p className="mt-2 text-muted">{t(`how.step${n}Text`)}</p>
+              </div>
+            </ChainRow>
           </li>
         ))}
       </ol>
-
-      <div className="reveal mt-10 grid grid-cols-[48px_minmax(0,1fr)] gap-x-3 lg:flex lg:justify-center">
-        <Link to="/shop" className="btn btn-gold col-start-2 justify-self-start">
-          {t("how.cta")}
-        </Link>
-      </div>
     </section>
   );
 }
@@ -160,32 +171,36 @@ function ReviewsPreview() {
   const { t } = useTranslation();
   const shots = reviews.slice(0, 3);
   return (
-    <ChainSection id="reviews-preview" side="start" labelledBy="reviews-preview-title" charm={<Charm kind="stone" />}>
-      <h2 id="reviews-preview-title" className="font-display text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight text-text">
-        {t("reviewsTeaser.title")}
-      </h2>
-      <p className="mt-3 max-w-[52ch] text-muted">{t("reviewsTeaser.lead")}</p>
-      {shots.length ? (
-        <>
-          <ul className="mt-7 grid grid-cols-3 gap-2.5">
-            {shots.map((r, i) => (
-              <li key={r.id} className="overflow-hidden rounded-xl border border-line">
-                <Link to="/reviews" aria-label={t("reviews.open", { n: i + 1 })}>
-                  <SmartImage photo={r} alt={t("reviews.shotAlt", { n: i + 1 })} ratio="9 / 16" sizes="(max-width: 1023px) 30vw, 160px" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link to="/reviews" className="btn btn-ghost mt-6">
-            {t("reviewsTeaser.all")}
-          </Link>
-        </>
-      ) : (
-        <div className="mt-7">
-          <EmptyState compact />
+    <section id="reviews-preview" aria-labelledby="reviews-preview-title" className="chain-wrap scroll-mt-24 py-16 lg:py-28">
+      <ChainRow station={<Station kind="bezel" />}>
+        <div className="reveal">
+          <h2 id="reviews-preview-title" className={H2}>
+            {t("reviewsTeaser.title")}
+          </h2>
+          <p className="mt-3 max-w-[52ch] text-muted">{t("reviewsTeaser.lead")}</p>
         </div>
-      )}
-    </ChainSection>
+        {shots.length ? (
+          <div className="reveal">
+            <ul className="mt-7 grid max-w-xl grid-cols-3 gap-2.5">
+              {shots.map((r, i) => (
+                <li key={r.id} className="overflow-hidden rounded-card border border-line">
+                  <Link to="/reviews" aria-label={t("reviews.open", { n: i + 1 })}>
+                    <SmartImage photo={r} alt={t("reviews.shotAlt", { n: i + 1 })} ratio="9 / 16" sizes="(max-width: 1023px) 30vw, 180px" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link to="/reviews" className="btn btn-bezel mt-6">
+              {t("reviewsTeaser.all")}
+            </Link>
+          </div>
+        ) : (
+          <div className="reveal mt-7 max-w-xl">
+            <EmptyState compact />
+          </div>
+        )}
+      </ChainRow>
+    </section>
   );
 }
 
@@ -194,50 +209,51 @@ function Contact() {
   const channels = useChannels();
   const wa = waLink(helloMessage());
   return (
-    <ChainSection id="contact" side="end" labelledBy="contact-title" charm={<Charm kind="clasp" size={60} />}>
-      <div className="glass rounded-2xl p-6 sm:p-9">
-        <h2 id="contact-title" className="font-display text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight text-text">
-          {t("contact.title")}
-        </h2>
-        <p className="mt-3 text-muted">{t("contact.lead")}</p>
-        {wa && (
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-6">
-            <WhatsappLogo size={22} weight="fill" aria-hidden="true" />
-            {t("contact.whatsappCta")}
-            <span className="sr-only">{t("contact.opens")}</span>
-          </a>
-        )}
-        <ul className="mt-8 divide-y divide-line border-y border-line">
-          {channels.map(({ id, icon: Icon, label, value, href, external }) => (
-            <li key={id}>
-              <a
-                href={href}
-                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group flex min-h-14 items-center gap-4 py-3 transition-colors duration-200"
-              >
-                <Icon size={22} weight="light" className="shrink-0 text-accent" aria-hidden="true" />
-                <span className="text-text">{label}</span>
-                <bdi dir="ltr" className="ms-auto truncate text-sm text-muted group-hover:text-text">
-                  {value}
-                </bdi>
-                {external && <span className="sr-only">{t("contact.opens")}</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 text-sm text-muted">{t("contact.delivery")}</p>
-        <p className="mt-1 text-sm text-muted">{t("contact.payment")}</p>
-      </div>
-    </ChainSection>
+    <section id="contact" aria-labelledby="contact-title" className="chain-wrap scroll-mt-24 pb-6 pt-16 lg:pt-28">
+      {/* the clasp: where the chain ends */}
+      <ChainRow station={<Station kind="clasp" size="lg" />}>
+        <div className="reveal max-w-2xl rounded-card border border-line bg-surface-2 p-6 sm:p-9">
+          <h2 id="contact-title" className={H2}>
+            {t("contact.title")}
+          </h2>
+          <p className="mt-3 text-muted">{t("contact.lead")}</p>
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-6">
+              <WhatsappLogo size={22} weight="fill" aria-hidden="true" />
+              {t("contact.whatsappCta")}
+              <span className="sr-only">{t("contact.opens")}</span>
+            </a>
+          )}
+          <ul className="mt-8 divide-y divide-line">
+            {channels.map(({ id, icon: Icon, label, value, href, external }) => (
+              <li key={id}>
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="group flex min-h-14 items-center gap-4 py-3 transition-colors duration-200"
+                >
+                  <Icon size={22} weight="light" className="shrink-0 text-accent" aria-hidden="true" />
+                  <span className="text-text">{label}</span>
+                  <bdi dir="ltr" className="ms-auto truncate text-sm text-muted group-hover:text-text">
+                    {value}
+                  </bdi>
+                  {external && <span className="sr-only">{t("contact.opens")}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm text-muted">{t("contact.delivery")}</p>
+          <p className="mt-1 text-sm text-muted">{t("contact.payment")}</p>
+        </div>
+      </ChainRow>
+    </section>
   );
 }
 
 export default function HomePage() {
   const route = useRoute();
-  // state, not a ref: the chain must measure after this element exists
-  const [container, setContainer] = useState(null);
 
-  // Scroll to the charm the link asked for (#/story, #/how-to-order, #/contact ...)
+  // Scroll to the section the link asked for (#/story, #/how-to-order, #/contact ...)
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (route.section === "top") {
@@ -249,9 +265,10 @@ export default function HomePage() {
   }, [route.section, route.key]);
 
   return (
-    <div ref={setContainer} className="relative">
-      <ChainSvg container={container} />
+    <div className="chain-scope">
+      <SideChain />
       <Hero />
+      <Featured />
       <Story />
       <HowTo />
       <ReviewsPreview />

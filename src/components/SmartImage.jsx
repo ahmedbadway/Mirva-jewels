@@ -26,7 +26,7 @@ export default function SmartImage({ photo, alt, sizes = "(max-width: 768px) 50v
           fetchPriority={eager ? "high" : "auto"}
           onLoad={() => setState("ready")}
           onError={() => setState("error")}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${state === "ready" ? "opacity-100" : "opacity-0"} ${imgClassName}`}
+          className={`absolute inset-0 h-full w-full object-cover transition-[opacity,scale] duration-700 ease-out-soft ${state === "ready" ? "opacity-100" : "opacity-0"} ${imgClassName}`}
         />
       )}
       {state === "error" && (
