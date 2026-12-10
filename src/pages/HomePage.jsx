@@ -178,6 +178,7 @@ function HowTo() {
 function ReviewsPreview() {
   const { t } = useTranslation();
   const shots = reviews.slice(0, 3);
+  const samples = shots.some((r) => r.sample);
   return (
     <section id="reviews-preview" aria-labelledby="reviews-preview-title" className="chain-wrap scroll-mt-24 py-16 lg:py-28">
       <ChainRow station={<Station kind="bezel" />}>
@@ -185,15 +186,15 @@ function ReviewsPreview() {
           <h2 id="reviews-preview-title" className={H2}>
             {t("reviewsTeaser.title")}
           </h2>
-          <p className="mt-3 max-w-[52ch] text-muted">{t("reviewsTeaser.lead")}</p>
+          <p className="mt-3 max-w-[52ch] text-muted">{t(samples ? "reviewsTeaser.sampleLead" : "reviewsTeaser.lead")}</p>
         </div>
         {shots.length ? (
           <div className="reveal">
             <ul className="mt-7 grid max-w-xl grid-cols-3 gap-2.5">
               {shots.map((r, i) => (
                 <li key={r.id} className="overflow-hidden rounded-card border border-line">
-                  <Link to="/reviews" aria-label={t("reviews.open", { n: i + 1 })}>
-                    <SmartImage photo={r} alt={t("reviews.shotAlt", { n: i + 1 })} ratio="9 / 16" sizes="(max-width: 1023px) 30vw, 180px" />
+                  <Link to="/reviews" aria-label={t(samples ? "reviews.sampleOpen" : "reviews.open", { n: i + 1 })}>
+                    <SmartImage photo={r} alt={t(samples ? "reviews.sampleAlt" : "reviews.shotAlt", { n: i + 1 })} ratio="9 / 16" sizes="(max-width: 1023px) 30vw, 180px" />
                   </Link>
                 </li>
               ))}

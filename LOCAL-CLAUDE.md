@@ -16,6 +16,7 @@
 - NEVER claim real gold, a karat (عيار), or solid gold. Always "gold-tone plated / مطلي بلون الدهب"
 - NEVER name other brands (products 3 and 12 were renamed from a brand name to "باروك / Baroque")
 - Never write review text. Reviews are real WhatsApp screenshots only (`assets/reviews/`)
+- Until the first real screenshot exists, the build shows the marked sample images in `assets/reviews/samples/` (each stamped "صورة مثال / Sample N", chat shapes with no readable text) and the reviews page and teaser say they are samples. One real file directly in `assets/reviews/` switches them off; nothing to delete. Never replace them with written quotes
 
 ---
 
