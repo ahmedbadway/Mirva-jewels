@@ -4,6 +4,7 @@ import { useRoute } from "./router/HashRouter.jsx";
 import { productsByCode } from "./data/Catalog.js";
 import { localized } from "./utils/Format.js";
 import { installPressGlint } from "./utils/Press.js";
+import SiteBackdrop from "./components/SiteBackdrop.jsx";
 import ChainDefs from "./components/ChainDefs.jsx";
 import EdgeChain from "./components/EdgeChain.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -47,13 +48,16 @@ export default function App() {
   else if (route.name === "reviews") page = <ReviewsPage />;
   else page = <NotFoundPage />;
 
+  const home = route.name === "home";
   return (
     <>
+      <SiteBackdrop />
       <ChainDefs />
       <Navbar />
       {/* Home and Shop hang on the full side chain; the other pages get a fine one at the edge */}
-      {route.name !== "home" && route.name !== "shop" && <EdgeChain />}
-      <main id="main" tabIndex={-1} className="outline-none">
+      {!home && route.name !== "shop" && <EdgeChain />}
+      {/* inner pages read on the veil over the video from the top; Home veils everything after its hero */}
+      <main id="main" tabIndex={-1} className={home ? "outline-none" : "page-veil min-h-[100lvh] outline-none"}>
         {page}
       </main>
       <Footer />

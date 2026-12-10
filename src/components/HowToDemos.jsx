@@ -49,7 +49,7 @@ export function PickDemo({ pieces }) {
   const picked = Math.min(2, shown.length);
 
   return (
-    <div ref={ref} className="demo demo-pick" aria-hidden="true">
+    <div ref={ref} className="demo pane demo-pick" aria-hidden="true">
       <div className="demo-bag">
         <HandbagSimple size={24} weight="light" />
         <span className="demo-badge">
@@ -87,7 +87,7 @@ export function MessageDemo({ pieces }) {
   const lines = cartMessage(pieces.slice(0, 2).map((product) => ({ product, qty: 1 }))).split("\n");
 
   return (
-    <div ref={ref} className="demo demo-chat" aria-hidden="true">
+    <div ref={ref} className="demo pane demo-chat" aria-hidden="true">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-3">
           <Logo className="h-6 w-6" decorative />
@@ -125,7 +125,7 @@ export function RouteDemo() {
   ];
 
   return (
-    <div ref={ref} className="demo demo-route" aria-hidden="true">
+    <div ref={ref} className="demo pane demo-route" aria-hidden="true">
       <div className="relative">
         <span className="demo-track" />
         <span className="demo-track demo-track-gold" />

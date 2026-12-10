@@ -8,7 +8,7 @@ export default function EmptyState({ compact = false }) {
   const { t } = useTranslation();
   const href = waLink(helloMessage());
   return (
-    <div className={`flex flex-col items-center gap-3 rounded-card border border-line bg-surface-2 text-center ${compact ? "p-6" : "px-6 py-14"}`}>
+    <div className={`pane flex flex-col items-center gap-3 rounded-card text-center ${compact ? "p-6" : "px-6 py-14"}`}>
       <Logo className={compact ? "h-12 w-12 opacity-80" : "h-16 w-16 opacity-80"} decorative />
       <p className="font-display text-xl text-text">{t("reviews.emptyTitle")}</p>
       <p className="max-w-sm text-muted">{t("reviews.emptyText")}</p>

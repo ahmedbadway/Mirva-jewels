@@ -1,10 +1,10 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, WhatsappLogo } from "@phosphor-icons/react";
 import { Link, useRoute } from "../router/HashRouter.jsx";
-import { media, products, productsByCode, reviews } from "../data/Catalog.js";
+import { products, productsByCode, reviews } from "../data/Catalog.js";
 import Config from "../data/Config.js";
-import { asset } from "../utils/Images.js";
+import { useBackdrop } from "../utils/Backdrop.js";
 import { helloMessage, waLink } from "../utils/WhatsApp.js";
 import SideChain from "../components/SideChain.jsx";
 import ChainRow from "../components/ChainRow.jsx";
@@ -18,17 +18,6 @@ import { useChannels } from "../components/ContactChannels.jsx";
 
 const H2 = "font-display text-[clamp(1.9rem,4.6vw,3rem)] text-text";
 
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return reduced;
-}
-
 /** Config.featured codes that exist and are in stock; the first pieces of the shop if none are set. */
 function featuredPieces() {
   const chosen = (Config.featured || []).map((c) => productsByCode.get(String(c).trim())).filter((p) => p && p.available);
@@ -37,24 +26,20 @@ function featuredPieces() {
 
 function Hero() {
   const { t } = useTranslation();
-  const reduced = useReducedMotion();
-  const saveData = typeof navigator !== "undefined" && navigator.connection?.saveData;
-  const playVideo = !!media.video && !reduced && !saveData;
+  const backdrop = useBackdrop();
 
   return (
     <section id="top" aria-labelledby="hero-title" className="relative flex min-h-[100dvh] flex-col overflow-hidden">
-      {/* Background: looping muted video, or the monogram as its poster until a video exists */}
-      <div className="absolute inset-0">
-        <div className="flex h-full w-full items-start justify-center pt-[14dvh] lg:items-center lg:justify-end lg:pe-[8vw] lg:pt-0">
-          <Logo className="w-[min(42vw,230px)] opacity-90 lg:w-[min(32vw,430px)]" decorative eager />
-        </div>
-        {playVideo && (
-          <video className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline preload="metadata" aria-label={t("hero.videoLabel")}>
-            <source src={asset(media.video.src)} type={media.video.type} />
-          </video>
+      {/* The brand video plays behind the whole site (SiteBackdrop) and shows clear here.
+          Without one (no file yet, or Save-Data), the monogram stands in. */}
+      <div className="absolute inset-0" aria-hidden="true">
+        {backdrop === "none" && (
+          <div className="flex h-full w-full items-start justify-center pt-[14dvh] lg:items-center lg:justify-end lg:pe-[8vw] lg:pt-0">
+            <Logo className="w-[min(42vw,230px)] opacity-90 lg:w-[min(32vw,430px)]" decorative eager />
+          </div>
         )}
-        {/* scrim, tuned per theme through --scrim */}
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-[var(--scrim)] to-transparent" />
+        {/* fades into the veil the rest of the page reads on */}
+        <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-[var(--veil)] to-transparent" />
       </div>
 
       <div className="chain-wrap relative mt-auto w-full pb-10 pt-[40dvh] lg:pb-20 lg:pt-28">
@@ -221,7 +206,7 @@ function Contact() {
     <section id="contact" aria-labelledby="contact-title" className="chain-wrap scroll-mt-24 pb-6 pt-16 lg:pt-28">
       {/* the clasp: where the chain ends */}
       <ChainRow station={<Station kind="clasp" size="lg" />}>
-        <div className="reveal max-w-2xl rounded-card border border-line bg-surface-2 p-6 sm:p-9">
+        <div className="reveal pane max-w-2xl rounded-card p-6 sm:p-9">
           <h2 id="contact-title" className={H2}>
             {t("contact.title")}
           </h2>
@@ -277,11 +262,14 @@ export default function HomePage() {
     <div className="chain-scope">
       <SideChain />
       <Hero />
-      <Featured />
-      <Story />
-      <HowTo />
-      <ReviewsPreview />
-      <Contact />
+      {/* everything after the hero reads on the veil over the video */}
+      <div className="page-veil">
+        <Featured />
+        <Story />
+        <HowTo />
+        <ReviewsPreview />
+        <Contact />
+      </div>
     </div>
   );
 }

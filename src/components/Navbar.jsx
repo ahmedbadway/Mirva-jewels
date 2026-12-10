@@ -5,6 +5,7 @@ import { Link, useRoute } from "../router/HashRouter.jsx";
 import Logo from "./Logo.jsx";
 import LangSwitch from "./LangSwitch.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import VideoToggle from "./VideoToggle.jsx";
 import CartButton from "./CartButton.jsx";
 
 const LINKS = [
@@ -66,6 +67,8 @@ export default function Navbar() {
         <div className="ms-auto flex items-center gap-0.5 lg:ms-0">
           <LangSwitch />
           <ThemeToggle />
+          {/* under 360px the bar is full: the pause button moves into the menu */}
+          <VideoToggle className="max-[359px]:hidden" />
           <CartButton />
           <button
             type="button"
@@ -117,6 +120,7 @@ export default function Navbar() {
               ))}
             </ul>
           </nav>
+          <VideoToggle row className="min-[360px]:hidden" />
         </div>
       </dialog>
     </header>

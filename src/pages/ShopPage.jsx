@@ -114,7 +114,7 @@ export default function ShopPage() {
         {/* The clasp closes the chain: one way to ask before ordering */}
         <section aria-labelledby="shop-end-title" className="pb-6 pt-16 lg:pt-24">
           <ChainRow station={<Station kind="clasp" size="lg" />}>
-            <div className="reveal max-w-2xl rounded-card border border-line bg-surface-2 p-6 sm:p-8">
+            <div className="reveal pane max-w-2xl rounded-card p-6 sm:p-8">
               <h2 id="shop-end-title" className="font-display text-[clamp(1.4rem,3.2vw,1.95rem)] text-text">
                 {t("contact.lead")}
               </h2>

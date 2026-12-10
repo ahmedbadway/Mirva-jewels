@@ -43,7 +43,7 @@
 - **Default language on first visit:** ar
 - **Default theme on first visit:** dark (brand)
 - **Fonts:** Alyamama (Arabic display) + Marcellus (Latin display) + IBM Plex Sans Arabic (body, Arabic + Latin), self-hosted in `public/fonts/`
-- **Performance:** must stay smooth on mid-range Android. Real backdrop blur only on nav, drawer, hero panel, menu and toast. No Motion/Lenis. The rope runs one rAF loop only while something moves (nothing is drawn when idle) on canvas tiles that scroll natively; budget: median frame under 3 ms with the CPU slowed 4x (measured 1.9 ms on a phone layout)
+- **Performance:** must stay smooth on mid-range Android. Real backdrop blur on nav, drawer, hero panel, menu and toast, and (Ahmed's request, Dec 10) on the glass panes over the background video: product card bodies (only the text part, never under the photo), How-to demos, the contact and shop-end panels, the reviews empty state. One blur per pane, never nested; what sits inside a pane is tinted, not blurred again. No Motion/Lenis. The rope runs one rAF loop only while something moves (nothing is drawn when idle) on canvas tiles that scroll natively; budget: median frame under 3 ms with the CPU slowed 4x (measured 1.9 ms on a phone layout)
 - **Things he does NOT want:** online payment, accounts, backend, removing photo backgrounds
 
 ---
@@ -64,7 +64,8 @@
 
 ## 🖼️ Images & Media
 - **Photos:** placeholders (product number in gold on onyx) until the owner uploads
-- **Hero video:** `assets/video/hero.mp4` (owner adds it; logo poster until then). Keep it under ~8 MB, 720p, no audio
+- **Background video (glass site, Ahmed, Dec 10):** `assets/video/hero.mp4` plays fixed behind every page (`SiteBackdrop.jsx`, state in `utils/Backdrop.js`): clear behind the home hero, under a veil tied to the content (`.page-veil`: everything after the hero, inner pages, footer) so text never sits on a thin veil. Softened in proportion to how much the screen enlarges it (none on phones). Still frame under reduced motion, no video under Save-Data, pause button next to the theme toggle (in the menu under 360px), remembered. Monogram in the hero when there is no video. Current file: 576×766 CapCut AI export, black end card trimmed (ends at 10.1 s); still has the CapCut/Ai marks and "Mirva jewels" text. Ideal: 1080×1440 or larger, 3:4, no marks or text, ~10 s, no audio, under 8 MB (see `assets/video/README.md`)
+- **Light-mode accent:** oklch(0.44 0.095 75), one step deeper than the first pearl palette, so small gold text keeps AA on the veiled video
 - **Who uploads later:** the owner / Ahmed, directly on GitHub. The build (`scripts/build-products.mjs`) converts everything to WebP
 
 ---
