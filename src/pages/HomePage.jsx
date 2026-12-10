@@ -35,7 +35,7 @@ function Hero() {
       <div className="absolute inset-0" aria-hidden="true">
         {backdrop === "none" && (
           <div className="flex h-full w-full items-start justify-center pt-[14dvh] lg:items-center lg:justify-end lg:pe-[8vw] lg:pt-0">
-            <Logo className="w-[min(42vw,230px)] opacity-90 lg:w-[min(32vw,430px)]" decorative eager />
+            <Logo className="w-[min(42vw,230px)] opacity-90 lg:w-[min(32vw,430px)]" sizes="(min-width: 1024px) min(32vw, 430px), min(42vw, 230px)" decorative eager />
           </div>
         )}
         {/* fades into the veil the rest of the page reads on */}

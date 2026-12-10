@@ -90,7 +90,7 @@ export function MessageDemo({ pieces }) {
     <div ref={ref} className="demo pane demo-chat" aria-hidden="true">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-3">
-          <Logo className="h-6 w-6" decorative />
+          <Logo className="h-6 w-6" sizes="24px" decorative />
         </span>
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-sm text-text">{t("brand.name")}</span>

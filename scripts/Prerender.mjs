@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import Config from "../src/data/Config.js";
+import { CARD_SIZES, GALLERY_SIZES, NAV_LOGO_SIZES, logoSrcSet, photoSrcSet } from "../src/utils/ImageSets.js";
 
 const DIST = "dist";
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -35,6 +36,13 @@ const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const price = (v) => (typeof v === "number" ? `${nf.format(v)} ${ar.price.currency}` : "");
 const brandAr = ar.brand.name;
 const wa = Config.whatsapp ? `https://wa.me/${String(Config.whatsapp).replace(/\D/g, "")}` : "";
+// The page's main photo is drawn by the app, so the browser would only ask for it once the
+// script has run. A preload in the HTML fetches it alongside the script instead.
+const photoPreload = (photo, sizes) =>
+  photo ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${photoSrcSet(photo, base)}" imagesizes="${sizes}" fetchpriority="high" />` : "";
+// The shop opens on "all", grouped in category order, so its first card is the first product
+// that has a category (pages/ShopPage.jsx GROUPS), or simply the first product when none has one.
+const firstCard = products.find((p) => p.category.ar || p.category.en) || products[0];
 // reviews are indexed once a real screenshot exists, not while the marked samples stand in
 const realReviews = reviews.some((r) => !r.sample);
 
@@ -121,6 +129,10 @@ function render({ path, title, description, image = media.og, type = "website", 
   set(meta("property", "og:url"), `<meta property="og:url" content="${esc(url(path))}" />`);
   if (image) set(meta("property", "og:image"), `<meta property="og:image" content="${esc(url(image))}" />`);
   const head = [
+    // the navbar logo, the first image on every page: fetched alongside the script, not after it
+    media.logoSet
+      ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${logoSrcSet(media.logoSet, base)}" imagesizes="${NAV_LOGO_SIZES}" fetchpriority="high" />`
+      : "",
     ...extra,
     canonical ? `<link rel="canonical" href="${esc(url(path))}" />` : "",
     robots ? `<meta name="robots" content="${robots}" />` : "",
@@ -151,6 +163,7 @@ pages.push({
   path: "shop/",
   title: ar.meta.shopTitle,
   description: ar.meta.shopDescription,
+  extra: [photoPreload(firstCard?.photos[0], CARD_SIZES)],
   graph: [store, crumbs([[brandAr, url()], [ar.nav.shop, url("shop/")]])],
   body: `<h1>${esc(ar.shop.title)}</h1><p>${esc(ar.meta.shopDescription)}</p>${productList(products)}${contactLine}`,
 });
@@ -172,14 +185,17 @@ for (const p of products) {
     image: p.og || media.og,
     // Facebook / Instagram / Pinterest read the price and stock from these
     type: "product",
-    extra:
-      typeof p.price === "number"
+    extra: [
+      // a piece with a 360 view opens on it (pages/ProductPage.jsx), not on its first photo
+      p.spin ? "" : photoPreload(p.photos[0], GALLERY_SIZES),
+      ...(typeof p.price === "number"
         ? [
             `<meta property="product:price:amount" content="${p.price}" />`,
             `<meta property="product:price:currency" content="EGP" />`,
             `<meta property="product:availability" content="${p.available ? "in stock" : "out of stock"}" />`,
           ]
-        : [],
+        : []),
+    ],
     graph: [store, productData(p), crumbs([[brandAr, url()], [ar.nav.shop, url("shop/")], [p.name.ar, url(path)]])],
     body: `<h1>${esc(p.name.ar)}</h1>${p.description.ar ? `<p>${esc(p.description.ar)}</p>` : ""}${p.price != null ? `<p>${esc(price(p.price))}</p>` : ""}${p.category.ar ? `<p>${esc(p.category.ar)}</p>` : ""}${contactLine}`,
   });

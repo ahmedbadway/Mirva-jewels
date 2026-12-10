@@ -405,6 +405,7 @@ async function sealOf(file) {
 
 const logoFile = pickNewest(join(ASSETS, "logo"), "logo", new Set([".svg", ".png", ".webp", ".jpg", ".jpeg"]));
 let logo = null;
+let logoSet = null;
 if (logoFile) {
   const isSvg = extname(logoFile).toLowerCase() === ".svg";
   const input = () => sharp(logoFile, { failOn: "none", density: isSvg ? 384 : 72 });
@@ -422,6 +423,13 @@ if (logoFile) {
   }
   if (isSvg) copyFileSync(logoFile, join(OUT, "logo.svg"));
   logo = isSvg ? "generated/logo.svg" : "generated/logo.png";
+  if (!isSvg) {
+    // what the page shows: a 160px file for the navbar and footer, 512px for the hero
+    for (const size of [160, 512]) {
+      await sharp(join(OUT, "logo.png")).resize(size, size).webp({ quality: 88, alphaQuality: 100 }).toFile(join(OUT, `logo-${size}.webp`));
+    }
+    logoSet = { 160: "generated/logo-160.webp", 512: "generated/logo-512.webp" };
+  }
 } else {
   warn("Logo", "No logo found in assets/logo/. Upload logo.png or logo.svg.");
 }
@@ -449,7 +457,7 @@ if (videoFile) {
 // Data ----------------------------------------------------------------------
 writeFileSync(join(DATA, "products.json"), JSON.stringify(products, null, 2));
 writeFileSync(join(DATA, "reviews.json"), JSON.stringify(reviews, null, 2));
-writeFileSync(join(DATA, "media.json"), JSON.stringify({ logo, video, og: existsSync(join(OUT, "og-image.jpg")) ? "generated/og-image.jpg" : null }, null, 2));
+writeFileSync(join(DATA, "media.json"), JSON.stringify({ logo, logoSet, video, og: existsSync(join(OUT, "og-image.jpg")) ? "generated/og-image.jpg" : null }, null, 2));
 
 console.log(
   `[content] ${products.length} product(s), ${reviews.length} review ${sampleReviews ? "sample image(s)" : "screenshot(s)"}, ` +

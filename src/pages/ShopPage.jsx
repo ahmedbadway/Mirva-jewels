@@ -10,11 +10,11 @@ import SideChain from "../components/SideChain.jsx";
 import ChainRow from "../components/ChainRow.jsx";
 import Station from "../components/Station.jsx";
 import ProductCard from "../components/ProductCard.jsx";
+import { CARD_SIZES } from "../utils/ImageSets.js";
 
 const CAT_KEY = "mirva.shop.category";
 // Pieces whose info.txt has no category line still get a group, at the end
 const OTHER = "__other__";
-const CARD_SIZES = "(max-width: 767px) 44vw, (max-width: 1279px) 30vw, 250px";
 
 // One group per category, in the order the categories first appear (products are static, built at deploy time)
 const GROUPS = (() => {
