@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { List, X } from "@phosphor-icons/react";
-import { Link, useRoute } from "../router/HashRouter.jsx";
+import { Link, useRoute } from "../router/Router.jsx";
 import Logo from "./Logo.jsx";
 import LangSwitch from "./LangSwitch.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";

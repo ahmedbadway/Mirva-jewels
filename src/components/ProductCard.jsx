@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "../router/HashRouter.jsx";
+import { Link } from "../router/Router.jsx";
 import { localized, priceParts } from "../utils/Format.js";
 import SmartImage from "./SmartImage.jsx";
 import AddToCart from "./AddToCart.jsx";

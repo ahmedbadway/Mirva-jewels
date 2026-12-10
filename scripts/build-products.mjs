@@ -15,7 +15,7 @@
  *   assets/og-image.(jpg|png|webp)     optional link-preview image
  *
  * Writes (git-ignored, rebuilt every run):
- *   public/generated/...               WebP images, logo, icons, og-image, video
+ *   public/generated/...               WebP images, logo, icons, og-image (+ one per product), video
  *   src/data/generated/products.json, reviews.json, media.json
  *
  * Owner mistakes never fail the build: they print a warning (shown in the
@@ -201,6 +201,12 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 mkdirSync(DATA, { recursive: true });
 
+// Link previews (WhatsApp, Facebook): 1200x630 JPG, the size and format every app reads
+const OG_BG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <defs><radialGradient id="a" cx="0.5" cy="0.45" r="0.8">
+    <stop offset="0" stop-color="#26231d"/><stop offset="0.6" stop-color="#12110e"/><stop offset="1" stop-color="#070706"/>
+  </radialGradient></defs><rect width="1200" height="630" fill="url(#a)"/></svg>`);
+
 // Products ------------------------------------------------------------------
 const products = [];
 const codes = isDir(PRODUCTS)
@@ -233,7 +239,9 @@ for (const code of codes) {
   const outDir = join(OUT, "products", safeCode);
   mkdirSync(outDir, { recursive: true });
   const photos = [];
+  let firstPhoto = null;
   for (const { n, file } of numberedImages(dir, label)) {
+    firstPhoto ??= file;
     const big = await toWebp(file, join(outDir, `${n}.webp`), PHOTO_MAX);
     await toWebp(file, join(outDir, `${n}-${PHOTO_SM}.webp`), PHOTO_SM);
     photos.push({
@@ -244,6 +252,15 @@ for (const code of codes) {
     });
   }
   if (!photos.length) warn("No photos", `${label} has no photos yet. Upload 1.jpg.`);
+
+  // the product page's link preview: its first photo, whole, on onyx
+  let og = null;
+  if (firstPhoto) {
+    mkdirSync(join(OUT, "og"), { recursive: true });
+    const photo = await sharp(firstPhoto, { failOn: "none" }).rotate().resize(1200, 630, { fit: "inside" }).toBuffer();
+    await sharp(OG_BG).composite([{ input: photo, gravity: "center" }]).jpeg({ quality: 82, mozjpeg: true }).toFile(join(OUT, "og", `${safeCode}.jpg`));
+    og = `generated/og/${safeCode}.jpg`;
+  }
 
   let spin = null;
   const spinDir = readdirSync(dir).map((e) => join(dir, e)).find((p) => isDir(p) && basename(p).toLowerCase() === "spin");
@@ -270,6 +287,7 @@ for (const code of codes) {
     available,
     description: { ar: f.descriptionAr || "", en: f.descriptionEn || f.descriptionAr || "" },
     photos,
+    og,
     spin,
   });
 }
@@ -339,12 +357,8 @@ const ogFile = pickNewest(ASSETS, "og-image", IMAGE_EXT);
 if (ogFile) {
   await sharp(ogFile, { failOn: "none" }).rotate().resize(1200, 630, { fit: "cover" }).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
 } else if (logoFile) {
-  const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    <defs><radialGradient id="a" cx="0.5" cy="0.45" r="0.8">
-      <stop offset="0" stop-color="#26231d"/><stop offset="0.6" stop-color="#12110e"/><stop offset="1" stop-color="#070706"/>
-    </radialGradient></defs><rect width="1200" height="630" fill="url(#a)"/></svg>`);
   const mark = await sharp(join(OUT, "logo.png")).resize(380, 380, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
-  await sharp(bg).composite([{ input: mark, gravity: "center" }]).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
+  await sharp(OG_BG).composite([{ input: mark, gravity: "center" }]).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
 }
 
 // Hero video ----------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "../router/HashRouter.jsx";
+import { Link } from "../router/Router.jsx";
 import Logo from "./Logo.jsx";
 import { SocialIcons } from "./ContactChannels.jsx";
 

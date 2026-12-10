@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, WhatsappLogo } from "@phosphor-icons/react";
-import { Link } from "../router/HashRouter.jsx";
+import { Link } from "../router/Router.jsx";
 import { categoryKey, products, productsByCode } from "../data/Catalog.js";
 import { formatPrice, localized } from "../utils/Format.js";
 import { singleProductMessage, waLink } from "../utils/WhatsApp.js";

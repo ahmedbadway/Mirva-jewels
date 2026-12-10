@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useRoute } from "./router/HashRouter.jsx";
+import { useRoute } from "./router/Router.jsx";
 import { productsByCode } from "./data/Catalog.js";
 import { localized } from "./utils/Format.js";
 import { installPressGlint } from "./utils/Press.js";
@@ -29,16 +29,31 @@ export default function App() {
     if (route.name !== "home") window.scrollTo(0, 0);
   }, [route.name, route.path]);
 
-  // Page title in the active language
+  // Title and description in the active language. The build writes the Arabic ones into each
+  // page's HTML (scripts/Prerender.mjs) for search engines; these follow the language switch.
   useEffect(() => {
     let title = t("meta.title");
-    if (route.name === "shop") title = t("meta.shopTitle");
-    if (route.name === "reviews") title = t("meta.reviewsTitle");
-    if (route.name === "product") {
-      const p = productsByCode.get(route.code);
-      if (p) title = `${localized(p.name, i18n.language)} | ${t("brand.name")}`;
+    let description = t("meta.description");
+    if (route.name === "shop") {
+      title = t("meta.shopTitle");
+      description = t("meta.shopDescription");
+    }
+    if (route.name === "reviews") {
+      title = t("meta.reviewsTitle");
+      description = t("meta.reviewsDescription");
+    }
+    const p = route.name === "product" ? productsByCode.get(route.code) : null;
+    if (p) {
+      title = `${localized(p.name, i18n.language)} | ${t("brand.name")}`;
+      description = t("meta.productDescription", { description: localized(p.description, i18n.language) });
+    } else if (route.name === "product" || route.name === "notFound") {
+      title = `${t("notFound.title")} | ${t("brand.name")}`;
     }
     document.title = title;
+    const set = (selector, value) => document.querySelector(selector)?.setAttribute("content", value);
+    set('meta[name="description"]', description);
+    set('meta[property="og:title"]', title);
+    set('meta[property="og:description"]', description);
   }, [route, t, i18n.language]);
 
   let page;

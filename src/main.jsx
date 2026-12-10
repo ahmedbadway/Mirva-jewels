@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./i18n/I18n.js";
 import "./styles/Index.css";
-import { RouterProvider } from "./router/HashRouter.jsx";
+import { RouterProvider } from "./router/Router.jsx";
 import { CartProvider } from "./context/CartContext.jsx";
 import App from "./App.jsx";
 

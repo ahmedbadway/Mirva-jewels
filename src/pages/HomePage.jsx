@@ -1,7 +1,7 @@
 import { Fragment, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, WhatsappLogo } from "@phosphor-icons/react";
-import { Link, useRoute } from "../router/HashRouter.jsx";
+import { Link, useRoute } from "../router/Router.jsx";
 import { products, productsByCode, reviews } from "../data/Catalog.js";
 import Config from "../data/Config.js";
 import { useBackdrop } from "../utils/Backdrop.js";
@@ -247,8 +247,9 @@ function Contact() {
 export default function HomePage() {
   const route = useRoute();
 
-  // Scroll to the section the link asked for (#/story, #/how-to-order, #/contact ...)
+  // Scroll to the section the link asked for (/#story, /#how-to-order, /#contact ...)
   useEffect(() => {
+    if (!route.section) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (route.section === "top") {
       window.scrollTo({ top: 0, behavior: route.key === 0 || reduce ? "auto" : "smooth" });
