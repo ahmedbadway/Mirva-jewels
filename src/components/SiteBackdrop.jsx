@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { media } from "../data/Catalog.js";
 import { asset } from "../utils/Images.js";
 import { useBackdrop } from "../utils/Backdrop.js";
@@ -8,14 +8,41 @@ const SOFTEN = 2.4;
 const MAX_BLUR = 8;
 
 /**
+ * True once the page has loaded and the browser has a quiet moment. The video is about 2 MB: on a
+ * phone connection it must not compete with the page's own script, fonts and first photos.
+ */
+function usePageLoaded() {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let idle = 0;
+    let timer = 0;
+    const go = () => {
+      const done = () => setLoaded(true);
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(done, { timeout: 1500 });
+      else timer = window.setTimeout(done, 200);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      window.removeEventListener("load", go);
+      if (idle) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  return loaded;
+}
+
+/**
  * The brand video, fixed behind every page. Footage smaller than the screen gets softened in
  * proportion to how much the screen enlarges it: crisp on a phone, soft focus on a wide screen,
  * never visible pixels. Decorative (hidden from assistive tech); the pause button is in the navbar.
  * The veil that text reads on is not here: it belongs to the content (.page-veil), so the home
  * hero shows the video clear and everything after it stays readable at any scroll position.
+ * The video joins after the page has loaded (usePageLoaded) and fades in once it has a frame.
  */
 export default function SiteBackdrop() {
   const mode = useBackdrop();
+  const loaded = usePageLoaded();
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
 
@@ -26,7 +53,7 @@ export default function SiteBackdrop() {
     v.muted = true;
     if (mode === "playing") v.play().catch(() => {});
     else v.pause();
-  }, [mode]);
+  }, [mode, loaded]);
 
   // The softening follows the real size of the video and the screen: on load and on resize only
   useEffect(() => {
@@ -52,25 +79,31 @@ export default function SiteBackdrop() {
       v.removeEventListener("loadedmetadata", fit);
       window.removeEventListener("resize", fit);
     };
-  }, [mode]);
+  }, [mode, loaded]);
 
   if (mode === "none") return null;
   const still = mode === "still";
   return (
     <div ref={wrapRef} className="site-backdrop" aria-hidden="true">
-      <video
-        ref={videoRef}
-        // #t=0.1 makes every browser (iOS Safari too) paint a frame without playing
-        src={`${asset(media.video.src)}${still ? "#t=0.1" : ""}`}
-        muted
-        loop
-        playsInline
-        autoPlay={mode === "playing"}
-        preload={still ? "metadata" : "auto"}
-        disablePictureInPicture
-        disableRemotePlayback
-        tabIndex={-1}
-      />
+      {loaded && (
+        <video
+          ref={videoRef}
+          // #t=0.1 makes every browser (iOS Safari too) paint a frame without playing
+          src={`${asset(media.video.src)}${still ? "#t=0.1" : ""}`}
+          muted
+          loop
+          playsInline
+          autoPlay={mode === "playing"}
+          preload={still ? "metadata" : "auto"}
+          disablePictureInPicture
+          disableRemotePlayback
+          tabIndex={-1}
+          // fades in over the page once its first frame is ready (Index.css)
+          onLoadedData={(e) => {
+            e.currentTarget.dataset.shown = "";
+          }}
+        />
+      )}
     </div>
   );
 }

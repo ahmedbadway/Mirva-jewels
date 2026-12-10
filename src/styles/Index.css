@@ -227,12 +227,22 @@ body::before {
   pointer-events: none;
 }
 .site-backdrop > video {
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
   position: absolute;
   inset-block-start: calc(var(--bg-blur, 0px) * -3);
   inset-inline-start: calc(var(--bg-blur, 0px) * -3);
   width: calc(100% + var(--bg-blur, 0px) * 6);
   height: calc(100% + var(--bg-blur, 0px) * 6);
   object-fit: cover;
+}
+.site-backdrop > video[data-shown] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-backdrop > video {
+    transition: none;
+  }
 }
 .site-backdrop[data-soft] > video {
   filter: blur(var(--bg-blur));
