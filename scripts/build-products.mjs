@@ -299,7 +299,8 @@ if (isDir(reviewsDir)) {
 }
 
 // Logo, icons, link preview -------------------------------------------------
-const DARK = { r: 20, g: 13, b: 20, alpha: 1 };
+// the dark theme surface (#0d0c0a), behind the home-screen icon
+const DARK = { r: 13, g: 12, b: 10, alpha: 1 };
 const logoFile = pickNewest(join(ASSETS, "logo"), "logo", new Set([".svg", ".png", ".webp", ".jpg", ".jpeg"]));
 let logo = null;
 if (logoFile) {
@@ -320,7 +321,7 @@ if (ogFile) {
 } else if (logoFile) {
   const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
     <defs><radialGradient id="a" cx="0.5" cy="0.45" r="0.8">
-      <stop offset="0" stop-color="#3a2531"/><stop offset="0.6" stop-color="#1b1118"/><stop offset="1" stop-color="#100a0f"/>
+      <stop offset="0" stop-color="#26231d"/><stop offset="0.6" stop-color="#12110e"/><stop offset="1" stop-color="#070706"/>
     </radialGradient></defs><rect width="1200" height="630" fill="url(#a)"/></svg>`);
   const mark = await sharp(join(OUT, "logo.png")).resize(380, 380, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
   await sharp(bg).composite([{ input: mark, gravity: "center" }]).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
