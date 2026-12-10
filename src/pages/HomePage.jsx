@@ -13,6 +13,7 @@ import FeaturedShelf from "../components/FeaturedShelf.jsx";
 import Logo from "../components/Logo.jsx";
 import SmartImage from "../components/SmartImage.jsx";
 import EmptyState from "../components/EmptyState.jsx";
+import { MessageDemo, PickDemo, RouteDemo } from "../components/HowToDemos.jsx";
 import { useChannels } from "../components/ContactChannels.jsx";
 
 const H2 = "font-display text-[clamp(1.9rem,4.6vw,3rem)] text-text";
@@ -139,6 +140,9 @@ function Story() {
 
 function HowTo() {
   const { t } = useTranslation();
+  const pieces = featuredPieces();
+  // one story across the steps: the pieces picked in step 1 are the ones in the step 2 message
+  const demos = [pieces.length ? <PickDemo pieces={pieces} /> : null, pieces.length ? <MessageDemo pieces={pieces} /> : null, <RouteDemo />];
   const steps = [1, 2, 3];
   return (
     <section id="how-to-order" aria-labelledby="how-title" className="chain-wrap scroll-mt-24 py-16 lg:py-28">
@@ -150,15 +154,18 @@ function HowTo() {
           <p className="mt-3 text-muted">{t("how.lead")}</p>
         </div>
       </ChainRow>
-      {/* a vertical timeline: each step is a numbered medallion on the chain */}
-      <ol className="mt-10 flex flex-col gap-10 lg:mt-14 lg:gap-14">
-        {steps.map((n) => (
+      {/* each step is a numbered medallion on the chain, with a small live demo of what happens */}
+      <ol className="mt-10 flex flex-col gap-12 lg:mt-14 lg:gap-16">
+        {steps.map((n, i) => (
           <li key={n}>
             <ChainRow station={<Station kind="step" n={n} />}>
-              {/* on desktop each step is a row, title | text, like the story's list */}
-              <div className="reveal max-w-xl pt-1 sm:pt-2 lg:grid lg:max-w-none lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-x-10">
-                <h3 className="font-display text-[clamp(1.35rem,3vw,1.8rem)] text-text">{t(`how.step${n}Title`)}</h3>
-                <p className="mt-2 max-w-xl text-muted lg:mt-0 lg:pt-2">{t(`how.step${n}Text`)}</p>
+              {/* desktop: text | demo; phones: the demo under the text */}
+              <div className="lg:grid lg:grid-cols-[minmax(0,19rem)_minmax(0,27rem)] lg:items-start lg:gap-x-14">
+                <div className="reveal max-w-xl pt-1 sm:pt-2">
+                  <h3 className="font-display text-[clamp(1.35rem,3vw,1.8rem)] text-text">{t(`how.step${n}Title`)}</h3>
+                  <p className="mt-2 text-muted">{t(`how.step${n}Text`)}</p>
+                </div>
+                {demos[i] && <div className="mt-5 max-w-md lg:mt-0 lg:max-w-none">{demos[i]}</div>}
               </div>
             </ChainRow>
           </li>

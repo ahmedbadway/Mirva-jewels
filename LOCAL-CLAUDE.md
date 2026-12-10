@@ -50,6 +50,7 @@
 ## 📄 Pages & Content
 - **Routes:** `#/` Home (hero, "Mirva's picks" hanging from a draped chain, story, how-to-order, reviews teaser, contact clasp) · `#/shop` (one group per category on the side chain, sticky filter chips, clasp + WhatsApp at the end) · `#/product/<code>` · `#/reviews` · `#/how-to-order` and `#/contact` (scroll to that charm on Home)
 - **Featured pieces:** `featured` codes in `src/data/Config.js` (up to 4)
+- **How to order (Home):** 3 steps, each with a small live demo that plays once when it scrolls into view (`src/components/HowToDemos.jsx`): pieces going into the bag, the real Arabic WhatsApp message typing itself (built by `cartMessage`), and confirm → InstaPay → delivery. Final frame shows at once under reduced motion
 - **Main CTA:** cart → "اطلبي على واتساب" (prefilled Arabic order message to wa.me/201036318517)
 - **Payment:** InstaPay after the order is confirmed on WhatsApp. No online payment
 - **Products:** 12, edited by hand in `products/<code>/info.txt` + photos `1.jpg, 2.jpg...`, optional `spin/01.webp...` for a 360° viewer
