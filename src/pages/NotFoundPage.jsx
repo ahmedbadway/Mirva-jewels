@@ -8,7 +8,7 @@ export default function NotFoundPage() {
       <h1 className="font-display text-3xl text-text">{t("notFound.title")}</h1>
       <p className="mt-3 text-muted">{t("notFound.text")}</p>
       <div className="mt-8 flex justify-center gap-3">
-        <Link to="/" className="btn btn-ghost">
+        <Link to="/" className="btn btn-bezel">
           {t("notFound.home")}
         </Link>
         <Link to="/shop" className="btn btn-gold">

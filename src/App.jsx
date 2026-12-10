@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useRoute } from "./router/HashRouter.jsx";
 import { productsByCode } from "./data/Catalog.js";
 import { localized } from "./utils/Format.js";
+import { installPressGlint } from "./utils/Press.js";
+import ChainDefs from "./components/ChainDefs.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import CartDrawer from "./components/CartDrawer.jsx";
@@ -16,6 +18,9 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 export default function App() {
   const route = useRoute();
   const { t, i18n } = useTranslation();
+
+  // One delegated listener: the gold light that spreads from where a button is pressed
+  useEffect(() => installPressGlint(), []);
 
   // Inner pages open at the top; Home handles its own section scrolling
   useEffect(() => {
@@ -43,8 +48,18 @@ export default function App() {
 
   return (
     <>
+      <ChainDefs />
       <Navbar />
-      {route.name !== "home" && <div className="edge-chain" aria-hidden="true" />}
+      {/* Home and Shop hang on the full side chain; the other pages get a fine one at the edge */}
+      {route.name !== "home" && route.name !== "shop" && (
+        <div className="edge-chain" aria-hidden="true">
+          <div className="chain-window">
+            <svg className="chain-body" width="12" focusable="false">
+              <rect width="12" height="100%" fill="url(#mj-chain-xs)" />
+            </svg>
+          </div>
+        </div>
+      )}
       <main id="main" tabIndex={-1} className="outline-none">
         {page}
       </main>

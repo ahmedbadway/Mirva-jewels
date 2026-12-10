@@ -41,7 +41,7 @@ export default function ProductPage({ code }) {
   const related = products.filter((p) => p.code !== product.code && categoryKey(p) === categoryKey(product)).slice(0, 4);
 
   return (
-    <div className="relative z-10 mx-auto max-w-6xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32">
+    <div className="relative z-10 mx-auto max-w-6xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32" data-fly-scope="">
       <Link to="/shop" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-text">
         <ArrowLeft size={18} className="rtl:-scale-x-100" aria-hidden="true" />
         {t("product.back")}
@@ -50,24 +50,21 @@ export default function ProductPage({ code }) {
       <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
         <div>
           {hasSpin && product.photos.length > 0 && (
-            <div className="mb-3 inline-flex rounded-full border border-line p-1" role="group" aria-label={name}>
+            <div className="mb-3 flex gap-2" role="group" aria-label={name}>
               {[
                 ["spin", t("product.spinTab")],
                 ["photos", t("product.photosTab")],
               ].map(([k, label]) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={view === k}
-                  onClick={() => setView(k)}
-                  className={`min-h-10 rounded-full px-4 text-sm transition-colors duration-200 ${view === k ? "bg-accent text-on-accent" : "text-text"}`}
-                >
+                <button key={k} type="button" className="chip" aria-pressed={view === k} onClick={() => setView(k)}>
                   {label}
                 </button>
               ))}
             </div>
           )}
-          {showSpin ? <SpinViewer spin={product.spin} name={name} onFail={onSpinFail} /> : <Gallery photos={product.photos} name={name} />}
+          {/* the photo flies from here into the bag */}
+          <div data-fly-source="">
+            {showSpin ? <SpinViewer spin={product.spin} name={name} onFail={onSpinFail} /> : <Gallery photos={product.photos} name={name} />}
+          </div>
         </div>
 
         <div className="lg:pt-10">
@@ -93,11 +90,11 @@ export default function ProductPage({ code }) {
               <AddToCart product={product} qty={qty} className="flex-1 sm:flex-none" />
             </div>
           ) : (
-            <p className="mt-8 rounded-xl border border-line p-4 text-text">{t("product.soldOutNote")}</p>
+            <p className="mt-8 rounded-card border border-line p-4 text-text">{t("product.soldOutNote")}</p>
           )}
 
           {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-3 w-full sm:w-auto">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-bezel mt-3 w-full sm:w-auto">
               <WhatsappLogo size={20} weight="fill" className="text-accent" aria-hidden="true" />
               {available ? t("product.orderNow") : t("product.askSoldOut")}
               <span className="sr-only">{t("contact.opens")}</span>

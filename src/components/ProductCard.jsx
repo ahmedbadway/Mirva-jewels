@@ -1,45 +1,45 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "../router/HashRouter.jsx";
-import { formatPrice, localized } from "../utils/Format.js";
+import { localized, priceParts } from "../utils/Format.js";
 import SmartImage from "./SmartImage.jsx";
 import AddToCart from "./AddToCart.jsx";
 
-/** Shop card. Faux glass (no backdrop blur) so a full grid stays smooth on mid-range phones. */
-export default function ProductCard({ product, eager = false }) {
+/**
+ * Product card: onyx surface, hairline that turns gold on hover, price in the display face.
+ * The whole card opens the product (one link, stretched over the card); the round gold
+ * button above it adds to the cart and flies the photo into the bag.
+ */
+export default function ProductCard({ product, eager = false, sizes = "(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 300px" }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const name = localized(product.name, lng);
-  const soldOut = !product.available || typeof product.price !== "number";
+  const price = priceParts(product.price, lng);
 
   return (
-    <article className="glass-faux group relative flex w-full flex-col overflow-hidden rounded-2xl">
-      <Link to={`/product/${product.code}`} className="block rounded-t-2xl" aria-label={t("product.view", { name })}>
-        <div className="relative overflow-hidden">
-          <SmartImage
-            photo={product.photos[0]}
-            alt={name}
-            eager={eager}
-            sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 300px"
-            imgClassName="transition-transform duration-700 ease-out-soft group-hover:scale-[1.03]"
-          />
-          {soldOut && (
-            <span className="absolute start-2 top-2 rounded-full bg-surface/85 px-2.5 py-1 text-xs font-semibold text-text">{t("product.soldOut")}</span>
-          )}
-          {product.spin && <span className="absolute end-2 top-2 rounded-full bg-surface/85 px-2.5 py-1 text-xs font-semibold text-accent">{t("product.spinTab")}</span>}
-        </div>
-      </Link>
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-        <p className="text-xs text-muted">{t("shop.code", { code: product.code })}</p>
-        <h3 className="text-[15px] font-medium leading-snug text-text sm:text-base">
-          <Link to={`/product/${product.code}`} className="hover:text-accent">
+    <article className="card group" data-fly-scope="">
+      <div data-fly-source="">
+        <SmartImage photo={product.photos[0]} alt={name} eager={eager} sizes={sizes} imgClassName="group-hover:scale-[1.04]" />
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+        <p className="flex items-center gap-2 text-xs text-muted">
+          <span>{t("shop.code", { code: product.code })}</span>
+          {product.spin && <span className="text-accent">{t("product.spinTab")}</span>}
+        </p>
+        <h3 className="text-[15px] leading-snug text-text sm:text-base">
+          <Link to={`/product/${product.code}`} className="card-link">
             {name}
           </Link>
         </h3>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-          <p className="font-display text-lg text-accent">
-            <bdi>{formatPrice(product.price, lng)}</bdi>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+          {/* the currency is set smaller so the price stays on one line next to the button on narrow phones */}
+          <p className="font-display min-w-0 text-lg leading-tight text-accent sm:text-xl">
+            {price && (
+              <bdi>
+                {price.amount} <span className="text-[0.7em]">{price.currency}</span>
+              </bdi>
+            )}
           </p>
-          <AddToCart product={product} compact />
+          <AddToCart product={product} compact className="z-[2]" />
         </div>
       </div>
     </article>

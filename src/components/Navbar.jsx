@@ -36,10 +36,10 @@ export default function Navbar() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         {t("nav.skip")}
       </a>
-      <div className="glass mx-auto flex h-16 max-w-6xl items-center gap-2 rounded-2xl ps-3 pe-2 sm:ps-4">
+      <div className="glass mx-auto flex h-16 max-w-6xl items-center gap-2 rounded-card ps-3 pe-2 sm:ps-4">
         <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={t("brand.homeLink")}>
           <Logo className="h-10 w-10" decorative eager />
-          <span className="font-display hidden text-lg leading-none tracking-wide text-text min-[420px]:inline" lang="en" style={{ fontFamily: "var(--font-display-en)", fontWeight: 500 }}>
+          <span className="font-display hidden text-lg leading-none tracking-wide text-text min-[420px]:inline" lang="en">
             Mirva Jewels
           </span>
         </Link>
@@ -89,7 +89,7 @@ export default function Navbar() {
           if (e.target === e.currentTarget) setMenuOpen(false);
         }}
       >
-        <div className="glass rounded-2xl p-5">
+        <div className="glass rounded-card p-5">
           <div className="mb-4 flex items-center justify-between">
             <Logo className="h-11 w-11" decorative />
             <button type="button" className="icon-btn" aria-label={t("nav.closeMenu")} onClick={() => setMenuOpen(false)}>

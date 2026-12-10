@@ -39,14 +39,14 @@ export default function Gallery({ photos, name }) {
     if (e.key === "ArrowLeft") { e.preventDefault(); go(active + (rtl ? 1 : -1)); }
   };
 
-  if (!total) return <SmartImage photo={null} alt={name} className="rounded-2xl" />;
+  if (!total) return <SmartImage photo={null} alt={name} className="rounded-card" />;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="relative">
         <div
           ref={stripRef}
-          className="snap-strip flex overflow-x-auto rounded-2xl"
+          className="snap-strip flex overflow-x-auto rounded-card"
           tabIndex={stripFocus}
           onKeyDown={total > 1 ? onKey : undefined}
           aria-roledescription={total > 1 ? "carousel" : undefined}
@@ -83,7 +83,7 @@ export default function Gallery({ photos, name }) {
               onClick={() => go(i)}
               aria-label={t("product.showPhoto", { n: i + 1 })}
               aria-current={i === active ? "true" : undefined}
-              className={`w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors duration-200 ${i === active ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"}`}
+              className={`w-16 shrink-0 overflow-hidden rounded-card border-2 transition-colors duration-200 ${i === active ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"}`}
             >
               <img src={asset(p.srcSm)} alt="" width="64" height="80" loading="lazy" decoding="async" className="aspect-[4/5] h-auto w-full object-cover" />
             </button>
