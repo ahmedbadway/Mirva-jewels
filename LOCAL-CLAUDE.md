@@ -33,7 +33,7 @@
 ---
 
 ## 🎨 Brand
-- **Logo:** "MJ" gold monogram. Interim SVG at `assets/logo/logo.svg` until the real file is uploaded with the same name
+- **Logo:** "MJ" gold monogram with a diamond. The owner's file is `assets/logo/logo.jpg`: 1600×1600, opaque black square, "CapCut Ai" watermark top-left. The build cuts any opaque logo to the circle around the mark (`sealOf` in `scripts/build-products.mjs`): a round seal that drops the corners and reads on both themes; the iOS icon uses the square crop. A transparent `logo.png` of the mark alone is still the real fix (asked for)
 - **Brand colors:** black and gold only. Dark (default) = near-black onyx + gold. Light = pearl with ink text + antique gold. No plum, no pink (Ahmed, Dec 2026 redesign)
 - **Vibe:** luxurious and deep
 - **Design direction:** Taste alone. Black + gold, a fine twisted gold rope chain as the spine of the site (Ahmed asked for a fine rope chain with more life, Dec 2026)
