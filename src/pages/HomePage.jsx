@@ -13,6 +13,7 @@ import FeaturedShelf from "../components/FeaturedShelf.jsx";
 import Logo from "../components/Logo.jsx";
 import SmartImage from "../components/SmartImage.jsx";
 import EmptyState from "../components/EmptyState.jsx";
+import { MessageDemo, PickDemo, RouteDemo } from "../components/HowToDemos.jsx";
 import { useChannels } from "../components/ContactChannels.jsx";
 
 const H2 = "font-display text-[clamp(1.9rem,4.6vw,3rem)] text-text";
@@ -139,6 +140,9 @@ function Story() {
 
 function HowTo() {
   const { t } = useTranslation();
+  const pieces = featuredPieces();
+  // one story across the steps: the pieces picked in step 1 are the ones in the step 2 message
+  const demos = [pieces.length ? <PickDemo pieces={pieces} /> : null, pieces.length ? <MessageDemo pieces={pieces} /> : null, <RouteDemo />];
   const steps = [1, 2, 3];
   return (
     <section id="how-to-order" aria-labelledby="how-title" className="chain-wrap scroll-mt-24 py-16 lg:py-28">
@@ -150,14 +154,18 @@ function HowTo() {
           <p className="mt-3 text-muted">{t("how.lead")}</p>
         </div>
       </ChainRow>
-      {/* a vertical timeline: each step is a numbered medallion on the chain */}
-      <ol className="mt-10 flex flex-col gap-10 lg:mt-14 lg:gap-14">
-        {steps.map((n) => (
+      {/* each step is a numbered medallion on the chain, with a small live demo of what happens */}
+      <ol className="mt-10 flex flex-col gap-12 lg:mt-14 lg:gap-16">
+        {steps.map((n, i) => (
           <li key={n}>
             <ChainRow station={<Station kind="step" n={n} />}>
-              <div className="reveal max-w-xl pt-1 sm:pt-2">
-                <h3 className="font-display text-[clamp(1.35rem,3vw,1.8rem)] text-text">{t(`how.step${n}Title`)}</h3>
-                <p className="mt-2 text-muted">{t(`how.step${n}Text`)}</p>
+              {/* desktop: text | demo; phones: the demo under the text */}
+              <div className="lg:grid lg:grid-cols-[minmax(0,19rem)_minmax(0,27rem)] lg:items-start lg:gap-x-14">
+                <div className="reveal max-w-xl pt-1 sm:pt-2">
+                  <h3 className="font-display text-[clamp(1.35rem,3vw,1.8rem)] text-text">{t(`how.step${n}Title`)}</h3>
+                  <p className="mt-2 text-muted">{t(`how.step${n}Text`)}</p>
+                </div>
+                {demos[i] && <div className="mt-5 max-w-md lg:mt-0 lg:max-w-none">{demos[i]}</div>}
               </div>
             </ChainRow>
           </li>
@@ -170,6 +178,7 @@ function HowTo() {
 function ReviewsPreview() {
   const { t } = useTranslation();
   const shots = reviews.slice(0, 3);
+  const samples = shots.some((r) => r.sample);
   return (
     <section id="reviews-preview" aria-labelledby="reviews-preview-title" className="chain-wrap scroll-mt-24 py-16 lg:py-28">
       <ChainRow station={<Station kind="bezel" />}>
@@ -177,15 +186,15 @@ function ReviewsPreview() {
           <h2 id="reviews-preview-title" className={H2}>
             {t("reviewsTeaser.title")}
           </h2>
-          <p className="mt-3 max-w-[52ch] text-muted">{t("reviewsTeaser.lead")}</p>
+          <p className="mt-3 max-w-[52ch] text-muted">{t(samples ? "reviewsTeaser.sampleLead" : "reviewsTeaser.lead")}</p>
         </div>
         {shots.length ? (
           <div className="reveal">
             <ul className="mt-7 grid max-w-xl grid-cols-3 gap-2.5">
               {shots.map((r, i) => (
                 <li key={r.id} className="overflow-hidden rounded-card border border-line">
-                  <Link to="/reviews" aria-label={t("reviews.open", { n: i + 1 })}>
-                    <SmartImage photo={r} alt={t("reviews.shotAlt", { n: i + 1 })} ratio="9 / 16" sizes="(max-width: 1023px) 30vw, 180px" />
+                  <Link to="/reviews" aria-label={t(samples ? "reviews.sampleOpen" : "reviews.open", { n: i + 1 })}>
+                    <SmartImage photo={r} alt={t(samples ? "reviews.sampleAlt" : "reviews.shotAlt", { n: i + 1 })} ratio="9 / 16" sizes="(max-width: 1023px) 30vw, 180px" />
                   </Link>
                 </li>
               ))}

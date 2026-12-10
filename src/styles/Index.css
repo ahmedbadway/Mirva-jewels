@@ -667,72 +667,22 @@ dialog[open]::backdrop {
 .side-chain {
   position: absolute;
   top: 0;
-  /* the centre of the rail, wherever the centred wrap puts it */
-  inset-inline-start: calc(max(0px, (100% - var(--wrap)) / 2) + var(--pad-s) + var(--rail) / 2 - 12px);
-  width: 24px;
-  /* SideChain sets the real length (down to the clasp); the whole scope is the fallback */
-  height: 100%;
+  /* the rail, wherever the centred wrap puts it; the rope runs down its middle */
+  inset-inline-start: calc(max(0px, (100% - var(--wrap)) / 2) + var(--pad-s));
+  width: var(--rail);
+  /* RopeChain sets the real length, down to the clasp */
+  height: 0;
   z-index: 1;
   pointer-events: none;
 }
-.chain-window {
-  height: calc(100% + 72px);
-  overflow: clip;
-}
-.chain-body {
+/* The rope is painted on canvas tiles placed in the page (TILE in RopeChain.js),
+   so they scroll natively with the charms */
+.rope-tile {
+  position: absolute;
+  inset-inline-start: 0;
   display: block;
-  width: 24px;
-  height: calc(100% - 72px);
-  overflow: hidden;
-}
-.chain-sm {
-  display: none;
-}
-@media (max-width: 639px) {
-  .chain-lg {
-    display: none;
-  }
-  .chain-sm {
-    display: inline;
-  }
-}
-
-/* The chain grows as you scroll: its tip follows 62% of the viewport. Where scroll-driven
-   animation is missing, or motion is reduced, the chain is simply drawn in full. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .side-chain {
-      view-timeline-name: --chain;
-    }
-    .chain-window {
-      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
-      mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
-      animation: chain-window linear both;
-      animation-timeline: --chain;
-      animation-range: cover 38vh cover calc(100% - 62vh + 72px);
-    }
-    .chain-body {
-      animation: chain-body linear both;
-      animation-timeline: --chain;
-      animation-range: cover 38vh cover calc(100% - 62vh + 72px);
-    }
-  }
-}
-@keyframes chain-window {
-  from {
-    translate: 0 -100%;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-@keyframes chain-body {
-  from {
-    translate: 0 calc(100% + 72px);
-  }
-  to {
-    translate: 0 0;
-  }
+  width: 100%;
+  height: 512px;
 }
 
 /* Stations: the charms hung on the chain */
@@ -742,6 +692,8 @@ dialog[open]::backdrop {
   display: block;
   flex: none;
   width: var(--station);
+  /* the ring (7.5 of 72): a charm dangles from it, in sympathy with the rope */
+  transform-origin: 50% 10.42%;
 }
 .station[data-size="lg"] {
   width: calc(var(--station) * var(--station-lg));
@@ -783,7 +735,7 @@ dialog[open]::backdrop {
   opacity: 1;
 }
 
-/* Fine chain on inner pages, drawn as you read down the page */
+/* Fine rope on inner pages (EdgeChain), revealed as you read down the page */
 .edge-chain {
   position: fixed;
   inset-block: calc(var(--nav-h) + 28px) 20px;
@@ -797,22 +749,24 @@ dialog[open]::backdrop {
     inset-inline-start: 10px;
   }
 }
-.edge-chain .chain-window {
+.edge-window {
   height: 100%;
+  overflow: clip;
 }
-.edge-chain .chain-body {
-  width: 12px;
+.edge-rope {
+  display: block;
+  width: 100%;
   height: 100%;
 }
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .edge-chain .chain-window {
+    .edge-window {
       -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
       mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
       animation: edge-window linear both;
       animation-timeline: scroll(root);
     }
-    .edge-chain .chain-body {
+    .edge-rope {
       animation: edge-body linear both;
       animation-timeline: scroll(root);
     }
@@ -885,11 +839,16 @@ dialog[open]::backdrop {
     width: auto;
   }
 }
+/* FeaturedShelf paints the festoon (the rope casts its own shadow) and places it from the measured hooks */
 .festoon {
   position: absolute;
   top: 0;
-  inset-inline-start: 0;
   height: 48px;
+  pointer-events: none;
+}
+.festoon-tie {
+  position: absolute;
+  z-index: 2;
   overflow: visible;
   pointer-events: none;
   filter: drop-shadow(0 1.5px 1px var(--chain-shadow));
@@ -1068,6 +1027,413 @@ dialog[open]::backdrop {
 @keyframes shimmer {
   to {
     background-position: -200% 0;
+  }
+}
+
+/* ---------- How to order: live step demos (components/HowToDemos.jsx) ----------
+   The base rules are the final frame. data-play="wait" holds the first frame and "run" animates
+   from it, so without JS, with reduced motion, or after playing, a demo shows its end state.
+   Timeline: step 1 picks at 400ms and 1100ms, step 2 types a line every 150ms, step 3 lights a
+   stop every 600ms while the gold line draws. */
+.demo {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+@keyframes demo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Step 1: two pieces go into the bag */
+.demo-pick {
+  padding: 3.5rem 0.75rem 0.75rem;
+}
+.demo-bag {
+  position: absolute;
+  inset-block-start: 0.625rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--text);
+}
+.demo-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: -0.125rem;
+  height: 1.25rem;
+  min-width: 1.25rem;
+  padding-inline: 0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+.demo-roll {
+  display: flex;
+  flex-direction: column;
+  translate: 0 -1.25rem;
+}
+.demo-roll > span {
+  height: 1.25rem;
+  line-height: 1.25rem;
+}
+.demo-piece {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  padding-inline-end: 0.75rem;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.demo-piece::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--gold-edge);
+  opacity: 0;
+  pointer-events: none;
+}
+.demo-add {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--gold-edge);
+  color: var(--accent);
+}
+.demo-add::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+}
+.demo-add > svg {
+  position: relative;
+  grid-area: 1 / 1;
+}
+.demo-add-check {
+  color: var(--on-accent);
+  opacity: 0;
+}
+.demo-piece[data-picked]::after,
+.demo-piece[data-picked] .demo-add::before,
+.demo-piece[data-picked] .demo-add-check {
+  opacity: 1;
+}
+.demo-piece[data-picked] .demo-add-plus {
+  opacity: 0;
+  rotate: 90deg;
+}
+.demo[data-play="wait"] .demo-badge {
+  opacity: 0;
+  scale: 0.6;
+}
+.demo[data-play="wait"] .demo-roll {
+  translate: 0 0;
+}
+.demo[data-play="wait"] .demo-piece::after,
+.demo[data-play="wait"] .demo-add::before,
+.demo[data-play="wait"] .demo-add-check {
+  opacity: 0;
+}
+.demo[data-play="wait"] .demo-add-plus {
+  opacity: 1;
+  rotate: 0deg;
+}
+.demo[data-play="run"] .demo-badge {
+  animation: demo-badge 1.5s var(--ease-out) both;
+}
+.demo[data-play="run"] .demo-roll {
+  animation: demo-roll 1.5s var(--ease-out) both;
+}
+.demo[data-play="run"] .demo-piece[data-picked] {
+  --at: calc(400ms + var(--i) * 700ms);
+}
+.demo[data-play="run"] .demo-piece[data-picked]::after {
+  animation: demo-fade-in 300ms ease-out var(--at) both;
+}
+.demo[data-play="run"] .demo-piece[data-picked] .demo-add {
+  animation: demo-press 320ms var(--ease-out) var(--at) both;
+}
+.demo[data-play="run"] .demo-piece[data-picked] .demo-add::before {
+  animation: demo-fade-in 200ms ease-out calc(var(--at) + 60ms) both;
+}
+.demo[data-play="run"] .demo-piece[data-picked] .demo-add-plus {
+  animation: demo-plus-out 220ms ease-out var(--at) both;
+}
+.demo[data-play="run"] .demo-piece[data-picked] .demo-add-check {
+  animation: demo-check-in 260ms var(--ease-out) calc(var(--at) + 90ms) both;
+}
+@keyframes demo-press {
+  45% {
+    scale: 0.86;
+  }
+}
+@keyframes demo-plus-out {
+  from {
+    opacity: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes demo-check-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+/* 1.5s: the badge appears with the first pick (37%) and rolls to the second count (84%) */
+@keyframes demo-badge {
+  0%,
+  37% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  45% {
+    opacity: 1;
+    scale: 1.18;
+  }
+  52%,
+  84% {
+    scale: 1;
+  }
+  90% {
+    scale: 1.18;
+  }
+  97%,
+  100% {
+    scale: 1;
+  }
+}
+@keyframes demo-roll {
+  0%,
+  84% {
+    translate: 0 0;
+  }
+  92%,
+  100% {
+    translate: 0 -1.25rem;
+  }
+}
+
+/* Step 2: the order message writes itself */
+.demo-chat {
+  overflow: hidden;
+}
+.demo-chat-body {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 0.875rem 1.125rem;
+  background:
+    radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 1.5px) 0 0 / 14px 14px,
+    var(--surface);
+}
+/* the sender's bubble: Arabic text, at the end side of the chat as in WhatsApp */
+.demo-bubble {
+  position: relative;
+  max-width: 22rem;
+  padding: 0.625rem 0.75rem 1.5rem;
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+:root[dir="rtl"] .demo-bubble {
+  border-start-end-radius: 4px;
+}
+:root[dir="ltr"] .demo-bubble {
+  border-start-start-radius: 4px;
+}
+.demo-line {
+  display: block;
+}
+.demo-gap {
+  height: 0.5rem;
+}
+.demo-ticks {
+  position: absolute;
+  inset-block-end: 0.375rem;
+  inset-inline-end: 0.625rem;
+  display: flex;
+  color: var(--accent);
+}
+.demo[data-play="wait"] .demo-bubble {
+  opacity: 0;
+  translate: 0 8px;
+}
+.demo[data-play="wait"] .demo-line,
+.demo[data-play="wait"] .demo-ticks {
+  opacity: 0;
+}
+.demo[data-play="run"] .demo-bubble {
+  animation: demo-rise 360ms var(--ease-out) 150ms both;
+}
+.demo[data-play="run"] .demo-line {
+  animation: demo-line 260ms var(--ease-out) calc(380ms + var(--i) * 150ms) both;
+}
+.demo[data-play="run"] .demo-ticks {
+  animation: demo-ticks 700ms ease-out calc(500ms + var(--n) * 150ms) both;
+}
+@keyframes demo-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes demo-line {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes demo-ticks {
+  0% {
+    opacity: 0;
+    color: var(--text-muted);
+  }
+  35% {
+    opacity: 1;
+    color: var(--text-muted);
+  }
+}
+
+/* Step 3: confirmed, paid, on its way */
+.demo-route {
+  padding: 1.25rem 0.5rem 1rem;
+}
+.demo-track {
+  position: absolute;
+  inset-block-start: 1.375rem;
+  inset-inline: calc(100% / 6);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.demo-track-gold {
+  background: var(--gold-2);
+  transform-origin: left center;
+}
+/* physical: transform-origin has no logical keywords. The line grows from the first stop. */
+:root[dir="rtl"] .demo-track-gold {
+  transform-origin: right center;
+}
+.demo-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+  text-align: center;
+}
+.demo-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--gold-edge);
+  color: var(--accent);
+}
+.demo-node::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+}
+.demo-node > svg {
+  position: relative;
+}
+.demo-stop[data-last] .demo-node {
+  color: var(--on-accent);
+}
+.demo-stop[data-last] .demo-node::before {
+  opacity: 1;
+}
+.demo-stop-label {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+.demo[data-play="wait"] .demo-track-gold {
+  scale: 0 1;
+}
+.demo[data-play="wait"] .demo-node {
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text-muted);
+}
+.demo[data-play="wait"] .demo-stop-label {
+  color: var(--text-muted);
+}
+.demo[data-play="wait"] .demo-stop[data-last] .demo-node::before {
+  opacity: 0;
+}
+.demo[data-play="run"] .demo-track-gold {
+  animation: demo-draw 1.2s var(--ease-in-out) 300ms both;
+}
+.demo[data-play="run"] .demo-stop {
+  --at: calc(300ms + var(--i) * 600ms);
+}
+.demo[data-play="run"] .demo-node {
+  animation: demo-node 420ms var(--ease-out) var(--at) both;
+}
+.demo[data-play="run"] .demo-stop-label {
+  animation: demo-label 300ms ease-out var(--at) both;
+}
+.demo[data-play="run"] .demo-stop[data-last] .demo-node {
+  animation-name: demo-node-last;
+}
+.demo[data-play="run"] .demo-stop[data-last] .demo-node::before {
+  animation: demo-fade-in 300ms ease-out calc(var(--at) + 120ms) both;
+}
+/* the last icon turns dark only once its gold fill is coming in */
+@keyframes demo-node-last {
+  0%,
+  30% {
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--text-muted);
+  }
+  50% {
+    scale: 1.12;
+  }
+}
+@keyframes demo-draw {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes demo-node {
+  0% {
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--text-muted);
+  }
+  50% {
+    scale: 1.12;
+  }
+}
+@keyframes demo-label {
+  from {
+    color: var(--text-muted);
   }
 }
 

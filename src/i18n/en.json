@@ -60,15 +60,19 @@
     "lead": "No accounts, no online payment. Everything is settled on WhatsApp.",
     "step1Title": "Pick your pieces",
     "step1Text": "Browse the shop, add what you love to the cart, and change quantities freely.",
-    "step2Title": "Send your cart on WhatsApp",
-    "step2Text": "Tap \"Order on WhatsApp\" and the message writes itself, with codes, prices and the total.",
+    "step2Title": "Send your order on WhatsApp",
+    "step2Text": "Tap the WhatsApp button in your cart and the message writes itself, in Arabic: each piece's code, its price and the total.",
     "step3Title": "Pay by InstaPay, then receive",
-    "step3Text": "Once we confirm your order with you, pay by InstaPay and it is delivered to any governorate."
+    "step3Text": "Once we confirm your order with you, pay by InstaPay and it is delivered to any governorate.",
+    "demoConfirm": "Order confirmed",
+    "demoPay": "Paid by InstaPay",
+    "demoShip": "Delivery to any governorate"
   },
   "reviewsTeaser": {
     "title": "Straight from WhatsApp",
     "lead": "Real screenshots from our chats with customers, exactly as they reached us.",
-    "all": "See all reviews"
+    "all": "See all reviews",
+    "sampleLead": "Sample images until our customers' real screenshots arrive."
   },
   "reviews": {
     "title": "Reviews",
@@ -78,7 +82,10 @@
     "close": "Close image",
     "emptyTitle": "Reviews are on their way",
     "emptyText": "We are still collecting screenshots from our customers. Until then, message us and ask about any piece.",
-    "emptyCta": "Message us on WhatsApp"
+    "emptyCta": "Message us on WhatsApp",
+    "sampleLead": "These are sample images that show the layout. Real screenshots from our customers will replace them soon.",
+    "sampleAlt": "Sample image {{n}}, a placeholder for a real review screenshot",
+    "sampleOpen": "Enlarge sample image {{n}}"
   },
   "contact": {
     "title": "The clasp at the end of the chain",

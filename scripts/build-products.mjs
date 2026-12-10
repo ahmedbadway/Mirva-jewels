@@ -11,6 +11,7 @@
  *   assets/logo/logo.(svg|png|webp|jpg)
  *   assets/video/hero.(mp4|webm)       optional hero video
  *   assets/reviews/*                   WhatsApp screenshots
+ *   assets/reviews/samples/*           marked sample images, used only while there is no screenshot
  *   assets/og-image.(jpg|png|webp)     optional link-preview image
  *
  * Writes (git-ignored, rebuilt every run):
@@ -274,10 +275,14 @@ for (const code of codes) {
 }
 
 // Reviews -------------------------------------------------------------------
+// Real screenshots sit directly in assets/reviews/. Until the first one is uploaded, the marked
+// sample images in assets/reviews/samples/ fill the page (flagged sample: true, so the page says
+// they are samples). They drop out by themselves once a real screenshot exists.
 const reviews = [];
 const reviewsDir = join(ASSETS, "reviews");
+let sampleReviews = false;
 if (isDir(reviewsDir)) {
-  const files = [];
+  let files = [];
   for (const entry of readdirSync(reviewsDir)) {
     const full = join(reviewsDir, entry);
     if (!isFile(full)) continue;
@@ -289,12 +294,27 @@ if (isDir(reviewsDir)) {
     if (IMAGE_EXT.has(ext)) files.push(full);
   }
   files.sort((a, b) => lastChanged(b) - lastChanged(a) || a.localeCompare(b));
+  const samplesDir = join(reviewsDir, "samples");
+  if (!files.length && isDir(samplesDir)) {
+    files = readdirSync(samplesDir)
+      .filter((f) => IMAGE_EXT.has(extname(f).toLowerCase()))
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+      .map((f) => join(samplesDir, f));
+    sampleReviews = files.length > 0;
+  }
   mkdirSync(join(OUT, "reviews"), { recursive: true });
   for (let i = 0; i < files.length; i++) {
     const id = `review-${i + 1}`;
     const big = await toWebp(files[i], join(OUT, "reviews", `${id}.webp`), 1200);
     await toWebp(files[i], join(OUT, "reviews", `${id}-${PHOTO_SM}.webp`), PHOTO_SM);
-    reviews.push({ id, src: `generated/reviews/${id}.webp`, srcSm: `generated/reviews/${id}-${PHOTO_SM}.webp`, w: big.w, h: big.h });
+    reviews.push({
+      id,
+      src: `generated/reviews/${id}.webp`,
+      srcSm: `generated/reviews/${id}-${PHOTO_SM}.webp`,
+      w: big.w,
+      h: big.h,
+      ...(sampleReviews ? { sample: true } : {}),
+    });
   }
 }
 
@@ -345,6 +365,6 @@ writeFileSync(join(DATA, "reviews.json"), JSON.stringify(reviews, null, 2));
 writeFileSync(join(DATA, "media.json"), JSON.stringify({ logo, video, og: existsSync(join(OUT, "og-image.jpg")) ? "generated/og-image.jpg" : null }, null, 2));
 
 console.log(
-  `[content] ${products.length} product(s), ${reviews.length} review screenshot(s), ` +
+  `[content] ${products.length} product(s), ${reviews.length} review ${sampleReviews ? "sample image(s)" : "screenshot(s)"}, ` +
     `logo: ${logo ? "yes" : "no"}, video: ${video ? "yes" : "no"}, warnings: ${warnings}.`,
 );
