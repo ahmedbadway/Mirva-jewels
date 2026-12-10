@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 /*
  * A charm hung on the side chain. Drawn in a 48 x 72 box; the ring at the top
- * (centre 24, 7.5) is where it hangs, and where it swings from (see SideChain).
+ * (centre 24, 7.5) is where it hangs, and where it swings from (see utils/RopeChain.js).
  * Paint comes from ChainDefs (mj-metal, mj-tube, mj-onyx ...).
  */
 

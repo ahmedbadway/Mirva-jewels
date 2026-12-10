@@ -1,5 +1,6 @@
 /**
- * Shared SVG paint for the gold chain and the charms, mounted once in App.
+ * Shared SVG paint for the charms, the festoon's bails and its tie ring, mounted once in App.
+ * (The rope itself is painted on canvas: utils/RopePainter.js.)
  * Colours come from the theme tokens (--gold-*), so light and dark repaint by themselves.
  * Kept in the render tree (0x0, not display:none) because some browsers drop gradients
  * defined inside a display:none SVG.
@@ -8,9 +9,8 @@ const stop = (offset, color, opacity) => (
   <stop key={`${offset}-${color}`} offset={offset} style={{ stopColor: `var(${color})`, stopOpacity: opacity ?? 1 }} />
 );
 
-// One cable-chain link facing us (an oval ring) and one seen edge-on (a bar), both centred on 0,0
+// One link facing us (an oval ring) and one seen edge-on (a bar), both centred on 0,0
 const FACE = "M0 -10.2a6.6 10.2 0 1 1 0 20.4a6.6 10.2 0 1 1 0-20.4ZM0 -6.7a3.2 6.7 0 1 0 0 13.4a3.2 6.7 0 1 0 0-13.4Z";
-const faceAt = (y) => `M12 ${y - 10.2}a6.6 10.2 0 1 1 0 20.4a6.6 10.2 0 1 1 0-20.4ZM12 ${y - 6.7}a3.2 6.7 0 1 0 0 13.4a3.2 6.7 0 1 0 0-13.4Z`;
 
 export default function ChainDefs() {
   return (
@@ -81,29 +81,6 @@ export default function ChainDefs() {
           <rect x="-2.35" y="-10.7" width="4.7" height="21.4" rx="2.35" fill="url(#mj-bar)" />
           <rect x="-2.35" y="-10.7" width="4.7" height="21.4" rx="2.35" fill="url(#mj-barshade)" />
         </g>
-
-        {/* One 24 x 30 tile of cable chain: face link, edge link, face link, with its own shadow */}
-        <g id="mj-tile">
-          <g transform="translate(1 1.6)" style={{ fill: "var(--chain-shadow)" }}>
-            <path fillRule="evenodd" d={faceAt(0)} />
-            <path fillRule="evenodd" d={faceAt(30)} />
-            <rect x="9.65" y="4.3" width="4.7" height="21.4" rx="2.35" />
-          </g>
-          <use href="#mj-face" x="12" y="0" />
-          <use href="#mj-face" x="12" y="30" />
-          <use href="#mj-edge" x="12" y="15" />
-        </g>
-        <pattern id="mj-chain" width="24" height="30" patternUnits="userSpaceOnUse">
-          <use href="#mj-tile" />
-        </pattern>
-        {/* phones: 80% scale, kept centred in the same 24px column */}
-        <pattern id="mj-chain-sm" width="24" height="30" patternUnits="userSpaceOnUse" patternTransform="translate(2.4 0) scale(0.8)">
-          <use href="#mj-tile" />
-        </pattern>
-        {/* inner pages: a fine 12px chain */}
-        <pattern id="mj-chain-xs" width="24" height="30" patternUnits="userSpaceOnUse" patternTransform="scale(0.5)">
-          <use href="#mj-tile" />
-        </pattern>
       </defs>
     </svg>
   );
