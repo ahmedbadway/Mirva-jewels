@@ -155,9 +155,10 @@ function HowTo() {
         {steps.map((n) => (
           <li key={n}>
             <ChainRow station={<Station kind="step" n={n} />}>
-              <div className="reveal max-w-xl pt-1 sm:pt-2">
+              {/* on desktop each step is a row, title | text, like the story's list */}
+              <div className="reveal max-w-xl pt-1 sm:pt-2 lg:grid lg:max-w-none lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-x-10">
                 <h3 className="font-display text-[clamp(1.35rem,3vw,1.8rem)] text-text">{t(`how.step${n}Title`)}</h3>
-                <p className="mt-2 text-muted">{t(`how.step${n}Text`)}</p>
+                <p className="mt-2 max-w-xl text-muted lg:mt-0 lg:pt-2">{t(`how.step${n}Text`)}</p>
               </div>
             </ChainRow>
           </li>
