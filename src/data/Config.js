@@ -50,6 +50,10 @@ const Config = {
   // أكواد القطع اللي تظهر في "مختارات ميرفا" في الصفحة الرئيسية (لحد 4)، بالترتيب ده. لو فاضية بتظهر أول القطع المتاحة
   // Product codes shown in "Mirva's picks" on the home page (up to 4), in this order. Empty = the first pieces in stock
   featured: [7, 5, 4, 3],
+
+  // كود التحقق من Google Search Console: الجزء اللي جوه content="..." بس، من غير الوسم كله [PLACEHOLDER]
+  // Google Search Console verification code: only the value inside content="...", not the whole tag [PLACEHOLDER]
+  googleSiteVerification: "",
 };
 
 export default Config;

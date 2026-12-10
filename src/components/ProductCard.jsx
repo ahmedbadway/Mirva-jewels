@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "../router/HashRouter.jsx";
+import { Link } from "../router/Router.jsx";
 import { localized, priceParts } from "../utils/Format.js";
 import SmartImage from "./SmartImage.jsx";
 import AddToCart from "./AddToCart.jsx";
 
 /**
- * Product card: onyx surface, hairline that turns gold on hover, price in the display face.
+ * Product card: a glass pane under the photo, hairline that turns gold on hover, price in the display face.
  * The whole card opens the product (one link, stretched over the card); the round gold
  * button above it adds to the cart and flies the photo into the bag.
  */
@@ -20,7 +20,7 @@ export default function ProductCard({ product, eager = false, sizes = "(max-widt
       <div data-fly-source="">
         <SmartImage photo={product.photos[0]} alt={name} eager={eager} sizes={sizes} imgClassName="group-hover:scale-[1.04]" />
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+      <div className="card-body flex flex-1 flex-col gap-1 p-3 sm:p-4">
         <p className="flex items-center gap-2 text-xs text-muted">
           <span>{t("shop.code", { code: product.code })}</span>
           {product.spin && <span className="text-accent">{t("product.spinTab")}</span>}

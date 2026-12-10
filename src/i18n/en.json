@@ -3,7 +3,10 @@
     "title": "Mirva Jewels | Gold-tone plated accessories",
     "description": "Gold-tone plated bangles, bracelets, sets and necklaces in Italian, Gulf and Egyptian styles, hand-picked piece by piece. Order on WhatsApp, delivered to every governorate in Egypt.",
     "shopTitle": "Shop | Mirva Jewels",
-    "reviewsTitle": "Reviews | Mirva Jewels"
+    "shopDescription": "Every Mirva Jewels piece in one place: gold-tone plated bangles, bracelets, sets and necklaces in Italian, Gulf and Egyptian styles. Choose, then order on WhatsApp with delivery across Egypt.",
+    "reviewsTitle": "Reviews | Mirva Jewels",
+    "reviewsDescription": "What girls say about their Mirva Jewels pieces, in WhatsApp screenshots.",
+    "productDescription": "{{description}} A gold-tone plated piece from Mirva Jewels. Order on WhatsApp, delivered across Egypt."
   },
   "brand": {
     "name": "Mirva Jewels",
@@ -30,13 +33,16 @@
     "toLight": "Switch to light mode",
     "toDark": "Switch to dark mode"
   },
+  "video": {
+    "pause": "Pause the background video",
+    "play": "Play the background video"
+  },
   "hero": {
     "kicker": "Italian, Gulf and Egyptian",
     "title": "A golden glow as big as your joy",
     "lead": "Gold-tone plated bangles, bracelets and sets, each one chosen by a mother who knows what a bride feels.",
     "shop": "Shop now",
-    "how": "How to order",
-    "videoLabel": "Video of Mirva Jewels pieces"
+    "how": "How to order"
   },
   "featured": {
     "title": "Mirva's picks",

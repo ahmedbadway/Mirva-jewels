@@ -10,13 +10,7 @@ function applyDocumentLanguage(lng) {
   const root = document.documentElement;
   root.lang = lng;
   root.dir = lng === "ar" ? "rtl" : "ltr";
-  const t = i18n.getFixedT(lng);
-  const desc = document.querySelector('meta[name="description"]');
-  if (desc) desc.setAttribute("content", t("meta.description"));
-  const ogDesc = document.querySelector('meta[property="og:description"]');
-  if (ogDesc) ogDesc.setAttribute("content", t("meta.description"));
-  const ogTitle = document.querySelector('meta[property="og:title"]');
-  if (ogTitle) ogTitle.setAttribute("content", t("meta.title"));
+  // the title and descriptions follow the page as well as the language: App.jsx sets them
   const ogLocale = document.querySelector('meta[property="og:locale"]');
   if (ogLocale) ogLocale.setAttribute("content", lng === "ar" ? "ar_EG" : "en_US");
 }

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { List, X } from "@phosphor-icons/react";
-import { Link, useRoute } from "../router/HashRouter.jsx";
+import { Link, useRoute } from "../router/Router.jsx";
 import Logo from "./Logo.jsx";
 import LangSwitch from "./LangSwitch.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import VideoToggle from "./VideoToggle.jsx";
 import CartButton from "./CartButton.jsx";
+import { NAV_LOGO_SIZES } from "../utils/ImageSets.js";
 
 const LINKS = [
   { path: "/story", key: "nav.story", match: (r) => r.name === "home" && r.section === "story" },
@@ -38,7 +40,7 @@ export default function Navbar() {
       </a>
       <div className="glass mx-auto flex h-16 max-w-6xl items-center gap-2 rounded-card ps-3 pe-2 sm:ps-4">
         <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={t("brand.homeLink")}>
-          <Logo className="h-10 w-10" decorative eager />
+          <Logo className="h-10 w-10" sizes={NAV_LOGO_SIZES} decorative eager />
           <span className="font-display hidden text-lg leading-none tracking-wide text-text min-[420px]:inline" lang="en">
             Mirva Jewels
           </span>
@@ -66,6 +68,8 @@ export default function Navbar() {
         <div className="ms-auto flex items-center gap-0.5 lg:ms-0">
           <LangSwitch />
           <ThemeToggle />
+          {/* under 360px the bar is full: the pause button moves into the menu */}
+          <VideoToggle className="max-[359px]:hidden" />
           <CartButton />
           <button
             type="button"
@@ -91,7 +95,7 @@ export default function Navbar() {
       >
         <div className="glass rounded-card p-5">
           <div className="mb-4 flex items-center justify-between">
-            <Logo className="h-11 w-11" decorative />
+            <Logo className="h-11 w-11" sizes="44px" decorative />
             <button type="button" className="icon-btn" aria-label={t("nav.closeMenu")} onClick={() => setMenuOpen(false)}>
               <X size={22} weight="light" aria-hidden="true" />
             </button>
@@ -117,6 +121,7 @@ export default function Navbar() {
               ))}
             </ul>
           </nav>
+          <VideoToggle row className="min-[360px]:hidden" />
         </div>
       </dialog>
     </header>

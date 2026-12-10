@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "../router/HashRouter.jsx";
+import { Link } from "../router/Router.jsx";
 
 export default function NotFoundPage() {
   const { t } = useTranslation();

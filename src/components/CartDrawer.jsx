@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Minus, Plus, Trash, X, WhatsappLogo, WarningCircle } from "@phosphor-icons/react";
 import { useCart } from "../context/CartContext.jsx";
-import { Link } from "../router/HashRouter.jsx";
+import { Link } from "../router/Router.jsx";
 import { formatPrice, localized } from "../utils/Format.js";
 import { cartMessage, deliveryFee, hasWhatsApp, waLink } from "../utils/WhatsApp.js";
 import SmartImage from "./SmartImage.jsx";

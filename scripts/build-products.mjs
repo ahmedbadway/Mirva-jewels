@@ -8,14 +8,14 @@
  *   products/<code>/info.txt          product details (Arabic + optional English lines)
  *   products/<code>/1.jpg, 2.png ...   photos, numbered (jpg / jpeg / png / webp)
  *   products/<code>/spin/01.webp ...   optional 360° frames
- *   assets/logo/logo.(svg|png|webp|jpg)
+ *   assets/logo/logo.(svg|png|webp|jpg) transparent is best; an opaque one is cut to a round seal
  *   assets/video/hero.(mp4|webm)       optional hero video
  *   assets/reviews/*                   WhatsApp screenshots
  *   assets/reviews/samples/*           marked sample images, used only while there is no screenshot
  *   assets/og-image.(jpg|png|webp)     optional link-preview image
  *
  * Writes (git-ignored, rebuilt every run):
- *   public/generated/...               WebP images, logo, icons, og-image, video
+ *   public/generated/...               WebP images, logo, icons, og-image (+ one per product), video
  *   src/data/generated/products.json, reviews.json, media.json
  *
  * Owner mistakes never fail the build: they print a warning (shown in the
@@ -201,6 +201,12 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 mkdirSync(DATA, { recursive: true });
 
+// Link previews (WhatsApp, Facebook): 1200x630 JPG, the size and format every app reads
+const OG_BG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <defs><radialGradient id="a" cx="0.5" cy="0.45" r="0.8">
+    <stop offset="0" stop-color="#26231d"/><stop offset="0.6" stop-color="#12110e"/><stop offset="1" stop-color="#070706"/>
+  </radialGradient></defs><rect width="1200" height="630" fill="url(#a)"/></svg>`);
+
 // Products ------------------------------------------------------------------
 const products = [];
 const codes = isDir(PRODUCTS)
@@ -233,7 +239,9 @@ for (const code of codes) {
   const outDir = join(OUT, "products", safeCode);
   mkdirSync(outDir, { recursive: true });
   const photos = [];
+  let firstPhoto = null;
   for (const { n, file } of numberedImages(dir, label)) {
+    firstPhoto ??= file;
     const big = await toWebp(file, join(outDir, `${n}.webp`), PHOTO_MAX);
     await toWebp(file, join(outDir, `${n}-${PHOTO_SM}.webp`), PHOTO_SM);
     photos.push({
@@ -244,6 +252,15 @@ for (const code of codes) {
     });
   }
   if (!photos.length) warn("No photos", `${label} has no photos yet. Upload 1.jpg.`);
+
+  // the product page's link preview: its first photo, whole, on onyx
+  let og = null;
+  if (firstPhoto) {
+    mkdirSync(join(OUT, "og"), { recursive: true });
+    const photo = await sharp(firstPhoto, { failOn: "none" }).rotate().resize(1200, 630, { fit: "inside" }).toBuffer();
+    await sharp(OG_BG).composite([{ input: photo, gravity: "center" }]).jpeg({ quality: 82, mozjpeg: true }).toFile(join(OUT, "og", `${safeCode}.jpg`));
+    og = `generated/og/${safeCode}.jpg`;
+  }
 
   let spin = null;
   const spinDir = readdirSync(dir).map((e) => join(dir, e)).find((p) => isDir(p) && basename(p).toLowerCase() === "spin");
@@ -270,6 +287,7 @@ for (const code of codes) {
     available,
     description: { ar: f.descriptionAr || "", en: f.descriptionEn || f.descriptionAr || "" },
     photos,
+    og,
     spin,
   });
 }
@@ -321,16 +339,97 @@ if (isDir(reviewsDir)) {
 // Logo, icons, link preview -------------------------------------------------
 // the dark theme surface (#0d0c0a), behind the home-screen icon
 const DARK = { r: 13, g: 12, b: 10, alpha: 1 };
+
+/**
+ * A logo with no transparency (a JPG export: the mark on a square of colour, maybe an app's
+ * watermark in a corner) is cut to the circle around the mark: a round seal that reads on both
+ * themes, without the square's corners. Returns { square, round } as 512px PNG buffers, or null
+ * when the logo is transparent already (used as it is) or no mark stands out from its background.
+ */
+async function sealOf(file) {
+  if ((await sharp(file, { failOn: "none" }).stats()).isOpaque === false) return null;
+  const flat = await sharp(file, { failOn: "none" }).rotate().removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = flat.info.width;
+  const H = flat.info.height;
+  const full = () => sharp(flat.data, { raw: { width: W, height: H, channels: 3 } });
+  const { data, info } = await full().resize({ width: 400 }).raw().toBuffer({ resolveWithObject: true });
+  const w = info.width;
+  const h = info.height;
+  const at = (x, y, c) => data[(y * w + x) * 3 + c];
+
+  // the background: the median colour of a thin ring along the edges
+  const edge = Math.max(2, Math.round(w * 0.03));
+  const ring = [[], [], []];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (x < edge || y < edge || x >= w - edge || y >= h - edge) for (let c = 0; c < 3; c++) ring[c].push(at(x, y, c));
+    }
+  }
+  const bg = ring.map((v) => v.sort((a, b) => a - b)[v.length >> 1]);
+
+  // the mark: pixels that stand out from the background, away from the corners where watermarks sit
+  const margin = Math.round(Math.min(w, h) * 0.12);
+  const ink = [];
+  let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = margin; y < h - margin; y++) {
+    for (let x = margin; x < w - margin; x++) {
+      const d = Math.max(Math.abs(at(x, y, 0) - bg[0]), Math.abs(at(x, y, 1) - bg[1]), Math.abs(at(x, y, 2) - bg[2]));
+      if (d <= 40) continue;
+      ink.push(x, y);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+  }
+  if (ink.length < 100) return null;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  let r = 0;
+  for (let i = 0; i < ink.length; i += 2) r = Math.max(r, Math.hypot(ink[i] - cx, ink[i + 1] - cy));
+
+  // back to full size, with a little air; pad with the background where the circle runs past an edge
+  const k = W / w;
+  const R = Math.round(r * 1.1 * k);
+  const CX = Math.round(cx * k);
+  const CY = Math.round(cy * k);
+  const pad = Math.max(0, R - CX, R - CY, CX + R - W, CY + R - H);
+  const background = { r: bg[0], g: bg[1], b: bg[2], alpha: 1 };
+  const padded = await full().extend({ top: pad, bottom: pad, left: pad, right: pad, background }).png().toBuffer();
+  const square = await sharp(padded)
+    .extract({ left: CX - R + pad, top: CY - R + pad, width: 2 * R, height: 2 * R })
+    .resize(512, 512)
+    .png()
+    .toBuffer();
+  const circle = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><circle cx="256" cy="256" r="256"/></svg>');
+  const round = await sharp(square).ensureAlpha().composite([{ input: circle, blend: "dest-in" }]).png().toBuffer();
+  return { square, round };
+}
+
 const logoFile = pickNewest(join(ASSETS, "logo"), "logo", new Set([".svg", ".png", ".webp", ".jpg", ".jpeg"]));
 let logo = null;
+let logoSet = null;
 if (logoFile) {
   const isSvg = extname(logoFile).toLowerCase() === ".svg";
   const input = () => sharp(logoFile, { failOn: "none", density: isSvg ? 384 : 72 });
-  await input().resize({ width: 512, height: 512, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(join(OUT, "logo.png"));
-  await input().resize(192, 192, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(join(OUT, "icon-192.png"));
-  await input().resize(140, 140, { fit: "contain", background: DARK }).extend({ top: 20, bottom: 20, left: 20, right: 20, background: DARK }).flatten({ background: DARK }).png().toFile(join(OUT, "apple-touch-icon.png"));
+  const seal = isSvg ? null : await sealOf(logoFile);
+  if (seal) {
+    console.log("[content] Logo: no transparent background, so the site shows the round middle as a seal. A transparent logo.png is better.");
+    await sharp(seal.round).toFile(join(OUT, "logo.png"));
+    await sharp(seal.round).resize(192, 192).png().toFile(join(OUT, "icon-192.png"));
+    // iOS rounds the corners of a home-screen icon itself: the whole square, edge to edge
+    await sharp(seal.square).resize(180, 180).png().toFile(join(OUT, "apple-touch-icon.png"));
+  } else {
+    await input().resize({ width: 512, height: 512, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(join(OUT, "logo.png"));
+    await input().resize(192, 192, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(join(OUT, "icon-192.png"));
+    await input().resize(140, 140, { fit: "contain", background: DARK }).extend({ top: 20, bottom: 20, left: 20, right: 20, background: DARK }).flatten({ background: DARK }).png().toFile(join(OUT, "apple-touch-icon.png"));
+  }
   if (isSvg) copyFileSync(logoFile, join(OUT, "logo.svg"));
   logo = isSvg ? "generated/logo.svg" : "generated/logo.png";
+  if (!isSvg) {
+    // what the page shows: a 160px file for the navbar and footer, 512px for the hero
+    for (const size of [160, 512]) {
+      await sharp(join(OUT, "logo.png")).resize(size, size).webp({ quality: 88, alphaQuality: 100 }).toFile(join(OUT, `logo-${size}.webp`));
+    }
+    logoSet = { 160: "generated/logo-160.webp", 512: "generated/logo-512.webp" };
+  }
 } else {
   warn("Logo", "No logo found in assets/logo/. Upload logo.png or logo.svg.");
 }
@@ -339,12 +438,8 @@ const ogFile = pickNewest(ASSETS, "og-image", IMAGE_EXT);
 if (ogFile) {
   await sharp(ogFile, { failOn: "none" }).rotate().resize(1200, 630, { fit: "cover" }).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
 } else if (logoFile) {
-  const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    <defs><radialGradient id="a" cx="0.5" cy="0.45" r="0.8">
-      <stop offset="0" stop-color="#26231d"/><stop offset="0.6" stop-color="#12110e"/><stop offset="1" stop-color="#070706"/>
-    </radialGradient></defs><rect width="1200" height="630" fill="url(#a)"/></svg>`);
   const mark = await sharp(join(OUT, "logo.png")).resize(380, 380, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
-  await sharp(bg).composite([{ input: mark, gravity: "center" }]).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
+  await sharp(OG_BG).composite([{ input: mark, gravity: "center" }]).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
 }
 
 // Hero video ----------------------------------------------------------------
@@ -362,7 +457,7 @@ if (videoFile) {
 // Data ----------------------------------------------------------------------
 writeFileSync(join(DATA, "products.json"), JSON.stringify(products, null, 2));
 writeFileSync(join(DATA, "reviews.json"), JSON.stringify(reviews, null, 2));
-writeFileSync(join(DATA, "media.json"), JSON.stringify({ logo, video, og: existsSync(join(OUT, "og-image.jpg")) ? "generated/og-image.jpg" : null }, null, 2));
+writeFileSync(join(DATA, "media.json"), JSON.stringify({ logo, logoSet, video, og: existsSync(join(OUT, "og-image.jpg")) ? "generated/og-image.jpg" : null }, null, 2));
 
 console.log(
   `[content] ${products.length} product(s), ${reviews.length} review ${sampleReviews ? "sample image(s)" : "screenshot(s)"}, ` +

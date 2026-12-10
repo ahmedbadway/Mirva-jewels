@@ -108,7 +108,11 @@
   --glass-strong: oklch(0.17 0.005 85 / 0.9);
   --glass-edge: oklch(0.85 0.08 88 / 0.16);
   --glass-shine: oklch(0.98 0.02 90 / 0.05);
-  --scrim: oklch(0.155 0.004 85 / 0.55);
+  --glass-rim: oklch(0.98 0.02 90 / 0.08);
+  /* over the background video: a light tint everywhere, the veil where text reads, the tint of glass panes */
+  --scrim: oklch(0.155 0.004 85 / 0.3);
+  --veil: oklch(0.155 0.004 85 / 0.66);
+  --pane: oklch(0.3 0.01 85 / 0.4);
   --haze: oklch(0.78 0.11 82 / 0.07);
   --backdrop: oklch(0.08 0.004 85 / 0.62);
 }
@@ -121,7 +125,8 @@
   --surface-3: oklch(0.915 0.009 86);
   --text: oklch(0.2 0.008 80);
   --text-muted: oklch(0.42 0.012 80);
-  --accent: oklch(0.5 0.1 75);
+  /* deep antique gold: keeps AA as small text on the veiled video */
+  --accent: oklch(0.44 0.095 75);
   --on-accent: oklch(0.975 0.004 90);
   --border: oklch(0.2 0.01 80 / 0.13);
   --border-gold: oklch(0.5 0.1 75 / 0.5);
@@ -149,7 +154,10 @@
   --glass-strong: oklch(0.985 0.003 90 / 0.92);
   --glass-edge: oklch(0.45 0.06 75 / 0.2);
   --glass-shine: oklch(0.995 0.003 90 / 0.55);
-  --scrim: oklch(0.975 0.004 90 / 0.6);
+  --glass-rim: oklch(0.995 0.003 90 / 0.7);
+  --scrim: oklch(0.975 0.004 90 / 0.3);
+  --veil: oklch(0.975 0.004 90 / 0.74);
+  --pane: oklch(0.985 0.003 90 / 0.55);
   --haze: transparent;
   --backdrop: oklch(0.2 0.008 80 / 0.38);
 }
@@ -203,6 +211,70 @@ body::before {
   background: radial-gradient(55% 40% at 82% 6%, var(--haze), transparent 72%), var(--surface);
 }
 
+/* ---------- The brand video behind every page (components/SiteBackdrop.jsx) ----------
+ * Fixed under all content at the large-viewport height, so a phone's URL bar never resizes it.
+ * --bg-blur (set from JS) softens low-resolution footage in proportion to how much the screen
+ * enlarges it; the video overhangs by three blur radii so the soft edge never shows.
+ * It comes after body::before in the page, so it covers the ambient glow whenever a video exists. */
+.site-backdrop {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-backdrop > video {
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+  position: absolute;
+  inset-block-start: calc(var(--bg-blur, 0px) * -3);
+  inset-inline-start: calc(var(--bg-blur, 0px) * -3);
+  width: calc(100% + var(--bg-blur, 0px) * 6);
+  height: calc(100% + var(--bg-blur, 0px) * 6);
+  object-fit: cover;
+}
+.site-backdrop > video[data-shown] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-backdrop > video {
+    transition: none;
+  }
+}
+.site-backdrop[data-soft] > video {
+  filter: blur(var(--bg-blur));
+}
+/* each theme's light tint, over the whole video */
+.site-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+/* What reads over the video: everything after the home hero, every inner page, the footer.
+   The veil belongs to the content, not to the scroll position, so text never sits on a thin veil. */
+.page-veil {
+  background: var(--veil);
+}
+
+/* Reduced transparency: solid surfaces; the video stays only where nothing reads over it */
+@media (prefers-reduced-transparency: reduce) {
+  .page-veil {
+    background: var(--surface);
+  }
+  .glass,
+  .pane,
+  .card-body {
+    background: var(--surface-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 h1,
 h2,
 h3 {
@@ -237,16 +309,29 @@ p {
     letter-spacing: 0;
   }
 
-  /* ---------- Glass: only over media and for floating layers (nav, drawer, menu, toast) ---------- */
+  /* ---------- Glass: the floating layers (nav, drawer, menu, toast) and the hero panel ---------- */
   .glass {
     background: linear-gradient(145deg, var(--glass-shine), transparent 40%), var(--glass);
     border: 1px solid var(--glass-edge);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
     backdrop-filter: blur(18px) saturate(1.2);
   }
+  /* Pane: panels in the page over the video. Frosted glass as the web can approximate it:
+     a tint, a blur of what is behind, a hairline edge and a lit top rim. */
+  .pane {
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(160deg, var(--glass-shine), transparent 42%), var(--pane);
+    box-shadow: inset 0 1px 0 var(--glass-rim);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    backdrop-filter: blur(14px) saturate(1.25);
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
       background: var(--glass-strong);
+    }
+    .pane,
+    .card-body {
+      background: var(--surface-2);
     }
   }
 
@@ -472,7 +557,8 @@ p {
     }
   }
 
-  /* ---------- Product card ---------- */
+  /* ---------- Product card: a glass pane under the photo ----------
+     Only the text part is frosted: the photo is opaque, so blurring under it would waste GPU work. */
   .card {
     position: relative;
     display: flex;
@@ -480,9 +566,16 @@ p {
     width: 100%;
     overflow: hidden;
     border-radius: 14px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
+    border: 1px solid var(--glass-edge);
     transition: border-color 260ms var(--ease-out);
+  }
+  .card-body {
+    border-end-start-radius: 13px;
+    border-end-end-radius: 13px;
+    background: linear-gradient(170deg, var(--glass-shine), transparent 55%), var(--pane);
+    box-shadow: inset 0 1px 0 var(--glass-rim);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    backdrop-filter: blur(14px) saturate(1.25);
   }
   @media (hover: hover) and (pointer: fine) {
     .card:hover {
@@ -1035,11 +1128,11 @@ dialog[open]::backdrop {
    from it, so without JS, with reduced motion, or after playing, a demo shows its end state.
    Timeline: step 1 picks at 400ms and 1100ms, step 2 types a line every 150ms, step 3 lights a
    stop every 600ms while the gold line draws. */
+/* the frame of each demo is a glass pane (class "pane" in HowToDemos.jsx); what sits inside is
+   tinted, not blurred again, so one blur per demo is all the GPU pays */
 .demo {
   position: relative;
-  border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background: var(--surface-2);
 }
 @keyframes demo-fade-in {
   from {
@@ -1093,7 +1186,7 @@ dialog[open]::backdrop {
   padding: 0.5rem;
   padding-inline-end: 0.75rem;
   border-radius: 12px;
-  background: var(--surface);
+  background: color-mix(in oklch, var(--surface) 55%, transparent);
 }
 .demo-piece::after {
   content: "";
@@ -1241,7 +1334,7 @@ dialog[open]::backdrop {
   padding: 1rem 0.875rem 1.125rem;
   background:
     radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 1.5px) 0 0 / 14px 14px,
-    var(--surface);
+    color-mix(in oklch, var(--surface) 55%, transparent);
 }
 /* the sender's bubble: Arabic text, at the end side of the chat as in WhatsApp */
 .demo-bubble {
@@ -1250,7 +1343,7 @@ dialog[open]::backdrop {
   padding: 0.625rem 0.75rem 1.5rem;
   border: 1px solid var(--border-gold);
   border-radius: 12px;
-  background: var(--surface-3);
+  background: color-mix(in oklch, var(--surface-3) 80%, transparent);
   color: var(--text);
   font-size: 0.8125rem;
   line-height: 1.7;

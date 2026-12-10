@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import SmartImage from "./SmartImage.jsx";
-import { asset } from "../utils/Images.js";
+import { asset, srcSet } from "../utils/Images.js";
+import { GALLERY_SIZES } from "../utils/ImageSets.js";
 
 /** Swipeable photo gallery (scroll-snap, native RTL), thumbnails and keyboard arrows. */
 export default function Gallery({ photos, name }) {
@@ -54,7 +55,7 @@ export default function Gallery({ photos, name }) {
         >
           {photos.map((p, i) => (
             <div key={p.src} ref={(el) => (slideRefs.current[i] = el)} data-index={i} className="w-full shrink-0" aria-label={t("product.photoOf", { n: i + 1, total })} role={total > 1 ? "group" : undefined}>
-              <SmartImage photo={p} alt={t("product.photoAlt", { name, n: i + 1 })} eager={i === 0} sizes="(max-width: 1023px) 100vw, 560px" />
+              <SmartImage photo={p} alt={t("product.photoAlt", { name, n: i + 1 })} eager={i === 0} sizes={GALLERY_SIZES} />
             </div>
           ))}
         </div>
@@ -85,7 +86,8 @@ export default function Gallery({ photos, name }) {
               aria-current={i === active ? "true" : undefined}
               className={`w-16 shrink-0 overflow-hidden rounded-card border-2 transition-colors duration-200 ${i === active ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"}`}
             >
-              <img src={asset(p.srcSm)} alt="" width="64" height="80" loading="lazy" decoding="async" className="aspect-[4/5] h-auto w-full object-cover" />
+              {/* the same srcset and sizes as its slide: the browser reuses that file, so each photo downloads once */}
+              <img src={asset(p.src)} srcSet={srcSet(p)} sizes={GALLERY_SIZES} alt="" width="64" height="80" loading="lazy" decoding="async" className="aspect-[4/5] h-auto w-full object-cover" />
             </button>
           ))}
         </div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WhatsappLogo } from "@phosphor-icons/react";
-import { Link } from "../router/HashRouter.jsx";
+import { Link } from "../router/Router.jsx";
 import { categories, categoryKey, products } from "../data/Catalog.js";
 import { localized } from "../utils/Format.js";
 import { readStore, writeStore } from "../utils/Storage.js";
@@ -10,11 +10,11 @@ import SideChain from "../components/SideChain.jsx";
 import ChainRow from "../components/ChainRow.jsx";
 import Station from "../components/Station.jsx";
 import ProductCard from "../components/ProductCard.jsx";
+import { CARD_SIZES } from "../utils/ImageSets.js";
 
 const CAT_KEY = "mirva.shop.category";
 // Pieces whose info.txt has no category line still get a group, at the end
 const OTHER = "__other__";
-const CARD_SIZES = "(max-width: 767px) 44vw, (max-width: 1279px) 30vw, 250px";
 
 // One group per category, in the order the categories first appear (products are static, built at deploy time)
 const GROUPS = (() => {
@@ -114,7 +114,7 @@ export default function ShopPage() {
         {/* The clasp closes the chain: one way to ask before ordering */}
         <section aria-labelledby="shop-end-title" className="pb-6 pt-16 lg:pt-24">
           <ChainRow station={<Station kind="clasp" size="lg" />}>
-            <div className="reveal max-w-2xl rounded-card border border-line bg-surface-2 p-6 sm:p-8">
+            <div className="reveal pane max-w-2xl rounded-card p-6 sm:p-8">
               <h2 id="shop-end-title" className="font-display text-[clamp(1.4rem,3.2vw,1.95rem)] text-text">
                 {t("contact.lead")}
               </h2>

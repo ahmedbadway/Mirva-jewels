@@ -8,7 +8,7 @@
     "predev": "node scripts/build-products.mjs",
     "dev": "vite",
     "prebuild": "node scripts/build-products.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/Prerender.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "placeholders": "node scripts/MakePlaceholders.mjs"
