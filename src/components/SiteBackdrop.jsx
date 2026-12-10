@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { media } from "../data/Catalog.js";
 import { asset } from "../utils/Images.js";
-import { useBackdrop } from "../utils/Backdrop.js";
+import { setBackdropRefused, useBackdrop } from "../utils/Backdrop.js";
 
 // Softening per step of enlargement: a 576px-wide video on a 1440px screen (2.5x) gets 3.6px.
 const SOFTEN = 2.4;
 const MAX_BLUR = 8;
+// What counts as the visitor's own action, so a refused video may start from it
+const GESTURES = ["click", "touchend", "keydown"];
 
 /**
  * True once the page has loaded and the browser has a quiet moment. The video is about 2 MB: on a
@@ -38,7 +40,9 @@ function usePageLoaded() {
  * never visible pixels. Decorative (hidden from assistive tech); the pause button is in the navbar.
  * The veil that text reads on is not here: it belongs to the content (.page-veil), so the home
  * hero shows the video clear and everything after it stays readable at any scroll position.
- * The video joins after the page has loaded (usePageLoaded) and fades in once it has a frame.
+ * The video joins after the page has loaded (usePageLoaded). A cover (Index.css) fades away once it
+ * plays or has a frame: the video itself is never made transparent, since iOS will not start a
+ * video on its own while it counts it as hidden.
  */
 export default function SiteBackdrop() {
   const mode = useBackdrop();
@@ -46,13 +50,43 @@ export default function SiteBackdrop() {
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
 
-  // Play or hold as the mode says. Autoplay can still be refused (iOS Low Power Mode): it rests on a frame.
+  // Play or hold as the mode says. Starting on its own can be refused (iPhone Low Power Mode refuses
+  // it for every video): then the hero shows the monogram, the pause button becomes a play button,
+  // and the visitor's next tap or key starts it.
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v) return undefined;
     v.muted = true;
-    if (mode === "playing") v.play().catch(() => {});
-    else v.pause();
+    v.defaultMuted = true; // the muted attribute as well: iOS reads it before it lets a video play on its own
+    if (mode !== "playing") {
+      v.pause();
+      return undefined;
+    }
+    let over = false; // this effect was cleaned up (mode changed, page left)
+    let waiting = false;
+    const stopWaiting = () => {
+      if (!waiting) return;
+      waiting = false;
+      GESTURES.forEach((type) => document.removeEventListener(type, tryPlay, true));
+      setBackdropRefused(null);
+    };
+    // called inside the visitor's own tap or key, so the browser counts it as theirs
+    function tryPlay() {
+      v.play().then(stopWaiting, (err) => {
+        if (over || waiting || err?.name !== "NotAllowedError") return;
+        waiting = true;
+        GESTURES.forEach((type) => document.addEventListener(type, tryPlay, { capture: true, passive: true }));
+        setBackdropRefused(tryPlay);
+      });
+    }
+    // whatever started it (the autoplay attribute, a tap), once it really plays it is not refused
+    v.addEventListener("playing", stopWaiting);
+    tryPlay();
+    return () => {
+      over = true;
+      v.removeEventListener("playing", stopWaiting);
+      stopWaiting();
+    };
   }, [mode, loaded]);
 
   // The softening follows the real size of the video and the screen: on load and on resize only
@@ -83,6 +117,9 @@ export default function SiteBackdrop() {
 
   if (mode === "none") return null;
   const still = mode === "still";
+  const show = () => {
+    if (wrapRef.current) wrapRef.current.dataset.shown = "";
+  };
   return (
     <div ref={wrapRef} className="site-backdrop" aria-hidden="true">
       {loaded && (
@@ -98,10 +135,9 @@ export default function SiteBackdrop() {
           disablePictureInPicture
           disableRemotePlayback
           tabIndex={-1}
-          // fades in over the page once its first frame is ready (Index.css)
-          onLoadedData={(e) => {
-            e.currentTarget.dataset.shown = "";
-          }}
+          // the cover fades away once it really plays, or once a held frame is ready
+          onPlaying={show}
+          onLoadedData={mode === "playing" ? undefined : show}
         />
       )}
     </div>

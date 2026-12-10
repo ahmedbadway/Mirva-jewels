@@ -227,8 +227,6 @@ body::before {
   pointer-events: none;
 }
 .site-backdrop > video {
-  opacity: 0;
-  transition: opacity 700ms var(--ease-out);
   position: absolute;
   inset-block-start: calc(var(--bg-blur, 0px) * -3);
   inset-inline-start: calc(var(--bg-blur, 0px) * -3);
@@ -236,13 +234,28 @@ body::before {
   height: calc(100% + var(--bg-blur, 0px) * 6);
   object-fit: cover;
 }
-.site-backdrop > video[data-shown] {
-  opacity: 1;
+/* Until the video plays (or a held frame is ready), the page looks as it does without one; then this
+   cover fades away. The video itself stays opaque: iOS will not start a video it counts as hidden. */
+.site-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(55% 40% at 82% 6%, var(--haze), transparent 72%), var(--surface);
+  transition: opacity 700ms var(--ease-out);
+}
+.site-backdrop[data-shown]::before {
+  opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-backdrop > video {
+  .site-backdrop::before {
     transition: none;
   }
+}
+/* iOS draws its own play button on a video it refused to start (Low Power Mode): not on a backdrop */
+.site-backdrop > video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
 }
 .site-backdrop[data-soft] > video {
   filter: blur(var(--bg-blur));
