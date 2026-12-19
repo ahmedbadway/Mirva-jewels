@@ -21,7 +21,8 @@ Serve the production build for all browser checks: `npm run build` then `npx vit
 - `npm run typecheck` (TypeScript projects only)
 - No `console.log`, `debugger`, commented-out blocks, or TODOs left in `src/`
 - List unused files, components, CSS, and packages (in package.json but never imported). Ask Ahmed before deleting
-- Bundle report from `dist/`: flag any JS file over 250 KB, any image over 300 KB, any font not used
+- Bundle report from `dist/`: flag any JS file over 250 KB, any image over 300 KB, any video over 1 MB, any font not used
+- Heavy panels and videos load late (own chunk, on hover/focus or when near), not on first paint
 
 ## 2. Every page, every combination (browser)
 For each page × Arabic / English × light / dark × 375px / 768px / 1440px:
@@ -54,6 +55,11 @@ For each page × Arabic / English × light / dark × 375px / 768px / 1440px:
 ## 6. Accessibility
 - `python3 skills/a11y-enforcer/scripts/a11y_scan.py src --errors-only`: zero errors
 - `contrast.py` on every text/background pair in light AND dark: all pass AA
+- Text over a photo or video: measured against the real pixels behind it, at 375 / 768 / 1024 / 1440px, both languages (interactive-motion §5). Report the worst ratio
+- `prefers-reduced-motion: reduce` (Playwright `emulateMedia`): nothing travels, nothing is hidden, videos rest on their poster
+- `prefers-reduced-transparency: reduce`: glass turns solid
+- Anything moving by itself for more than 5 s (video background, floating or looping elements) has a pause control, or Ahmed's recorded decision not to have one (WCAG 2.2.2)
+- Dialogs: focus moves in on open, Escape and Back close, focus returns to the trigger
 - Keyboard: Tab through the home page; focus is visible and reaches every control
 
 ## 7. Lighthouse (mobile)
@@ -64,7 +70,8 @@ CHROME_PATH="${CHROME_PATH:-/usr/bin/google-chrome}" npx -y lighthouse "http://l
   --output=json --output-path=./lighthouse.json --quiet
 ```
 - Targets: Performance ≥ 80, Accessibility ≥ 90, Best Practices ≥ 90, SEO ≥ 90
-- Run on the home page and the heaviest page; delete `lighthouse.json` afterwards
+- Run on the home page and the heaviest page (for a hash-routed panel, use its `#/route` URL); delete `lighthouse.json` afterwards
+- Report the four scores per page in the table
 - If Lighthouse cannot run here, say so and mark it MANUAL
 
 ## 8. Contact form / EmailJS (only if the project uses it)

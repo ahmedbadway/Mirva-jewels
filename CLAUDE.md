@@ -68,12 +68,14 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 | Redesign an existing site | `skills/taste-skill/redesign-skill/SKILL.md` |
 | Final polish / audit before delivery | `skills/impeccable/SKILL.md` |
 | Ahmed says "جهز للتسليم", deliver, ready for client, or asks if the site is ready | `skills/pre-delivery-check/SKILL.md` (full 10-step review + report) |
+| Any motion beyond hover and fade: a scene, camera move, flip, lift, floating cards, video behind content | `skills/interactive-motion/SKILL.md` (mockup-first, one clock, reduced motion per feature, video, contrast over pictures, testing) |
 
 ### Checks & testing (run before saying done)
 | Skill | Path | What to run |
 |---|---|---|
-| i18n Sync | `skills/i18n-sync/SKILL.md` | `python3 skills/i18n-sync/scripts/i18n_check.py src/i18n --base en` — no missing or untranslated keys between `ar` and `en`, no hardcoded strings |
-| A11y Enforcer | `skills/a11y-enforcer/SKILL.md` | `python3 skills/a11y-enforcer/scripts/a11y_scan.py src --errors-only`, then `contrast.py` on every text/background pair in BOTH light and dark |
+| i18n Sync | `skills/i18n-sync/SKILL.md` | `python3 skills/i18n-sync/scripts/i18n_check.py src/i18n --base en` — no missing or untranslated keys between `ar` and `en`, no hardcoded strings. If the strings live in a JS file (`translations.js`), export each language to `en.json` / `ar.json` in a temp folder and point the script there. Expected noise: the language names, and Arabic singular/dual forms (`.one`, `.two`) that carry no `{count}` |
+| A11y Enforcer | `skills/a11y-enforcer/SKILL.md` | `python3 skills/a11y-enforcer/scripts/a11y_scan.py src --errors-only`, then `contrast.py` on every text/background pair in BOTH light and dark. Text over a photo or video: measure against the real pixels behind it (see interactive-motion §5) |
+| E2E suite (when the project has `tests/` + `playwright.config`) | — | Run it first: `PW_EXECUTABLE_PATH="${CHROME_PATH:-/usr/bin/google-chrome}" npx playwright test --project=chromium --project="Mobile Chrome"` (only if the config sets `executablePath` from `PW_EXECUTABLE_PATH`). Firefox and WebKit cannot be downloaded in cloud sessions: say they were not run. A preview server already on port 4173 is reused, so stop it or rebuild first, or the tests run an old `dist/`. Re-run only the failing tests while fixing |
 | Webapp Testing | `skills/webapp-testing/SKILL.md` | Python Playwright with `scripts/with_server.py`: screenshot every page in the 4 combinations (ar/en × light/dark) at 375px and 1440px, and read console errors. In cloud sessions launch Chrome with `p.chromium.launch(headless=True, executable_path=os.environ.get("CHROME_PATH"))` (no browser download needed). If `import playwright` fails, wait for the background install (`/tmp/playwright-install.log`) or run `pip install playwright` |
 
 ### ⚖️ Skill Overrides (these win over every design skill)
@@ -86,6 +88,7 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 - **GSAP:** GSAP pinning/scrubbing only when the Awwwards direction is chosen or the brief needs scroll-telling. Never mix GSAP and Motion in the same component. Skip the mock "Python RNG" block; just choose with variety
 - **New libraries:** the "ask first" rule below wins over any skill that says "install X"
 - **Emil skill:** ignore its "Initial Response" line; it is for chat use
+- **Reduced motion:** reduce, never remove (see Coding Rules). This wins over Taste's "collapse infinite loops to static": opacity-only loops (glow, twinkle) keep running; only movement stops
 
 ---
 
@@ -98,7 +101,7 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 ---
 
 ## 💻 Coding Rules
-- No wireframes — start directly on code
+- **Mockup first for new pages, new interactions and redesigns:** a small HTML mockup with the real images, recorded as short desktop and phone videos, 2 to 4 options with one recommended. Ahmed picks, then code (see interactive-motion). Small fixes and anything already decided: straight to code, no wireframes
 - **PascalCase** for components and JS files: `HeroSection.jsx`, `Navbar.jsx`
 - **kebab-case** for image names: `hero-box.jpg` (see Client Image System)
 - After every edit: flag unused or redundant code for deletion
@@ -107,14 +110,14 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 - Meta title, description, and `og:` tags on every page, in both languages
 - Loading state on any button that submits a form
 - No UI text hardcoded in components — it lives in translation files (see bilingual-rtl)
-- Respect `prefers-reduced-motion` on every animation
+- Respect `prefers-reduced-motion` on every animation, as **reduce, never remove**: under `reduce`, anything that travels (slides, zooms, parallax, tilt, scroll-telling, shooting stars, shaking) becomes still or a fade; anything that is only light (opacity fades, glow breathing, color changes, twinkle) stays, slower if needed. Never hide content, labels, hints or onboarding behind reduced motion: the visitor still gets the information, only without the movement. Many iPhone users have Reduce Motion on
 
 ---
 
 ## 🛠️ Tech Stack
 - **Framework:** React + Vite (default). Plain HTML/CSS/JS only when Ahmed asks
 - **Styling:** Tailwind CSS + Custom CSS (when needed)
-- **Animation:** Motion (`motion/react`) / GSAP when the brief needs it
+- **Animation:** CSS + Web Animations API first (no library) for scene choreography; Motion (`motion/react`) / GSAP when the brief needs it
 - **Smooth scroll:** Lenis (when the design needs it)
 - **i18n:** `i18next` + `react-i18next`
 - **Fonts:** a deliberate Arabic + Latin pair, self-hosted. Suggest a better pairing when you see one
@@ -149,12 +152,15 @@ Everything else: ask first. Never: Redux or global state libraries, styled-compo
 ---
 
 ## 🤖 Claude Code Workflow
+How Ahmed works: page by page. For each page, mockups and discussion first, then one branch and one PR for that page, delivery-ready. He merges himself. When he says "read" or "understand", only learn the code; do not suggest changes.
+
 1. **Before starting (automatically, never wait to be asked):** if you do not see `[Ahmed's session setup]` in your context (the hook did not run), run `bash setup.sh` yourself first. Then read this file, then `LOCAL-CLAUDE.md` if it exists, then the "Always read" skills, then the chosen direction skill. If `setup.sh` printed setup problems, tell Ahmed first
 2. **Project brief (`LOCAL-CLAUDE.md`):**
    - If it is missing or still the empty template and Ahmed's message does not give the basics, ask him in ONE short message for: client name, field, pages, main CTA, WhatsApp number. Everything else: choose sensible defaults and list them
    - When Ahmed gives client info in chat, write it into `LOCAL-CLAUDE.md` so the next session knows it
    - Fill `src/data/Config.js` from it (WhatsApp, social links, default language and theme), marking unknowns `[PLACEHOLDER]`
 3. **State in one line:** the design read (page kind, audience, direction) before writing code
+   - **Decisions are Ahmed's:** a design choice, or a trade-off such as no pause button on a moving background (WCAG 2.2.2), is asked once with a recommendation. Write his answer and the date in `LOCAL-CLAUDE.md` ("decided", "turned down"), and never ask it again
 4. **Code generation:** complete, production-ready — no sketches
 5. **After editing:** flag unused code, review bundle size
 6. **Before saying done:**
@@ -163,6 +169,8 @@ Everything else: ask first. Never: Redux or global state libraries, styled-compo
    - run the checklists at the end of `client-image-system` and `bilingual-rtl`
    - run the three "Checks & testing" skills and fix what they find
    - final pass with `skills/impeccable/SKILL.md`
+   - update `LOCAL-CLAUDE.md` so it describes the page as it now is (files, behaviour, reduced motion, worst contrast)
+   - in the PR description: what changed, the checks with their numbers, and what was NOT tested (for example Safari, Firefox, a real iPhone)
 7. **Deployment:** ask approval before any GitHub Pages or Vercel change
 
 ---
@@ -216,6 +224,7 @@ Use it when the project has it; ask before adding it.
 "test:e2e:ui": "playwright test --ui"
 ```
 Minimum tests: every page loads with no console errors in both languages and both themes; no horizontal overflow at 375px in RTL and LTR; image slots render (real or fallback); forms show loading and success/error states.
+Animated pages: wait for a state (`data-phase`, final opacity), never a fixed timeout; click elements that keep moving with `{ force: true }`; test deep links, Escape/Back with focus returned, and `emulateMedia({ reducedMotion: 'reduce' })`. Projects: Desktop Chrome + Pixel 5 at least.
 
 ---
 
@@ -292,4 +301,4 @@ my-project/
 
 ---
 
-**Last updated:** December 8, 2026
+**Last updated:** December 19, 2026
