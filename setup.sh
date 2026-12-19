@@ -29,7 +29,14 @@ if [ -f "package.json" ]; then
   HASHES="node_modules/.setup.sha256"
   if ! sha256sum --check --status "$HASHES" >/dev/null 2>&1; then
     rm -f "$HASHES"
-    if npm install --no-audit --no-fund >/dev/null 2>&1; then
+    # Cloud sessions set NODE_ENV=production, which would skip devDependencies
+    # (vite, eslint, playwright): ask for them explicitly.
+    if [ -f "package-lock.json" ]; then
+      INSTALL="npm ci --include=dev --no-audit --no-fund"
+    else
+      INSTALL="npm install --include=dev --no-audit --no-fund"
+    fi
+    if $INSTALL >/dev/null 2>&1; then
       mkdir -p node_modules
       sha256sum package.json $( [ -f package-lock.json ] && echo package-lock.json ) > "$HASHES" 2>/dev/null || rm -f "$HASHES"
     else
@@ -51,7 +58,8 @@ cat <<'EOF'
 Before working on the first task in this session, without being asked:
 1. Follow CLAUDE.md (already loaded) and read LOCAL-CLAUDE.md if it exists.
 2. Read every skill in CLAUDE.md's "Always read" table, plus the direction skill that fits the brief.
-3. Before saying a task is done, run the "Checks & testing" skills listed in CLAUDE.md.
+3. Before any motion beyond hover and fade, read skills/interactive-motion/SKILL.md.
+4. Before saying a task is done, run the "Checks & testing" skills listed in CLAUDE.md.
 Do not tell Ahmed you read them; just work by them. Reply in Egyptian Arabic.
 EOF
 
