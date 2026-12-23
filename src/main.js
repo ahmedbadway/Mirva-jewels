@@ -1,0 +1,173 @@
+import "./styles.css";
+import Lenis from "lenis";
+import { openBag, setupBag, sheet } from "./bag.js";
+import { TEXTS } from "./data/Texts.js";
+import { currentRoute, isInternal, moveOldLinks } from "./router.js";
+import { $, $$ } from "./utils.js";
+import { giftCards, shell, views } from "./views.js";
+
+document.body.insertAdjacentHTML("afterbegin", shell());
+// scene.js reads the shell's elements as it loads
+const { enterPage, measure, scene, tick } = await import("./scene.js");
+
+const app = $("#app");
+const finePointer = matchMedia("(pointer: fine)").matches;
+const lenis = !scene.calm && finePointer ? new Lenis({ lerp: 0.11, autoRaf: false }) : null;
+const scrollPositions = {};
+let route = null;
+
+const labelPause = () => {
+  document.body.classList.toggle("calm", scene.calm);
+  for (const button of $$("[data-pause]")) button.textContent = scene.calm ? "تشغيل الحركة" : "إيقاف الحركة";
+};
+
+const titleOf = ({ page, piece }) =>
+  ({ home: TEXTS.homeTitle, shop: TEXTS.shopTitle, missing: TEXTS.notFoundTitle })[page] || `${piece.name.ar} | ميرفا`;
+
+function render({ restore = false, fromPhoto = null } = {}) {
+  route = currentRoute();
+  app.innerHTML = views[route.page](route);
+  document.body.className = route.page;
+  document.title = titleOf(route);
+  labelPause();
+  const y = restore ? scrollPositions[route.key] || 0 : 0;
+  scrollTo({ top: y, behavior: "instant" });
+  lenis?.resize();
+  lenis?.scrollTo(y, { immediate: true, force: true });
+  enterPage(fromPhoto);
+}
+
+function rememberScroll() {
+  if (route) scrollPositions[route.key] = scrollY;
+}
+
+// ---------- links ----------
+
+/** The photo a tap started from, when it can travel to the next page. */
+function tappedPhoto(link) {
+  if (link.closest(".sl") || link.matches(".cut:not(.glass)")) return null;
+  const image = $("img", link);
+  if (!image || !link.pathname.includes("/product/")) return null;
+  const { left, top, width } = image.getBoundingClientRect();
+  return { src: image.currentSrc || image.src, box: { x: left, y: top, w: width } };
+}
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href]");
+  if (!link || !isInternal(link)) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const fromPhoto = tappedPhoto(link);
+  rememberScroll();
+  openBag(false);
+  if (link.href !== location.href) history.pushState(null, "", link.href);
+  render({ fromPhoto });
+});
+
+history.scrollRestoration = "manual";
+addEventListener("popstate", () => {
+  rememberScroll();
+  openBag(false);
+  render({ restore: true });
+});
+
+// ---------- small controls ----------
+
+document.addEventListener("click", ({ target }) => {
+  const budget = target.closest("[data-budget]");
+  if (budget) {
+    for (const button of $$("[data-budget]")) button.setAttribute("aria-pressed", button === budget);
+    const list = $("[data-gifts]");
+    list.innerHTML = giftCards(Number(budget.dataset.budget));
+    list.scrollLeft = 0;
+    measure();
+  }
+  if (target.closest("[data-pause]")) {
+    scene.calm = !scene.calm;
+    labelPause();
+  }
+});
+
+// a gold ripple where the finger presses
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    const button = event.target.closest(".btn, .b2, .b3, .hb, .chips > *");
+    if (!button) return;
+    const box = button.getBoundingClientRect();
+    const ripple = document.createElement("i");
+    ripple.className = "ripple";
+    ripple.style.cssText = `left:${event.clientX - box.left}px;top:${event.clientY - box.top}px;--d:${Math.max(box.width, box.height) * 2.2}px`;
+    button.append(ripple);
+    setTimeout(() => ripple.remove(), 700);
+  },
+  { passive: true },
+);
+
+// 360° view: drag to turn the piece
+document.addEventListener("pointerdown", (event) => {
+  const view = event.target.closest("[data-spin]");
+  if (!view) return;
+  const image = $("img", view);
+  const frames = Number(view.dataset.frames);
+  const start = Number(view.dataset.at || 0);
+  const turn = ({ clientX }) => {
+    const moved = Math.round(((clientX - event.clientX) / view.clientWidth) * frames);
+    const at = (((start + moved) % frames) + frames) % frames;
+    view.dataset.at = at;
+    image.src = `${view.dataset.spin}${String(at + 1).padStart(2, "0")}.webp`;
+  };
+  const stop = () => removeEventListener("pointermove", turn);
+  addEventListener("pointermove", turn);
+  addEventListener("pointerup", stop, { once: true });
+  addEventListener("pointercancel", stop, { once: true });
+});
+
+// ---------- start ----------
+
+setupBag();
+moveOldLinks();
+await document.fonts.load("300 20px Alexandria", "مر").catch(() => {});
+render();
+
+let lastWidth = innerWidth;
+addEventListener("resize", () => {
+  // a phone's address bar sliding away is not a new layout
+  const barMoved = innerWidth === lastWidth && Math.abs(innerHeight - scene.height) < 140;
+  if (barMoved && !finePointer) return;
+  const layoutChanged = lastWidth >= 760 !== innerWidth >= 760;
+  lastWidth = innerWidth;
+  if (layoutChanged) {
+    rememberScroll();
+    render({ restore: true });
+  } else {
+    measure();
+  }
+});
+new ResizeObserver(() => {
+  if (Math.abs(document.documentElement.scrollHeight - innerHeight - scene.maxY) > 3) measure();
+}).observe(app);
+
+let previous = performance.now();
+let time = 0;
+requestAnimationFrame(function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min((now - previous) / 1000, 0.06);
+  previous = now;
+  if (document.hidden) return;
+  if (!sheet.target) lenis?.raf(now);
+  time += dt;
+  tick(time, dt);
+});
+
+// The chain comes last: the page is readable before three.js arrives, and without WebGL.
+const { Chain } = await import("./chain/Chain.js");
+try {
+  const chain = new Chain($("#lay canvas"));
+  await Promise.all($$(".cut[data-mask]").map((el) => chain.load(el.dataset.mask).ready));
+  scene.chain = chain;
+  measure();
+} catch (error) {
+  console.warn("The chain needs WebGL:", error);
+}
+document.documentElement.dataset.ready = "";
