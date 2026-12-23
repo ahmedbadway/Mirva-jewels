@@ -3,8 +3,9 @@ import "./shell.js"; // first: the modules below read its elements as they load
 import Lenis from "lenis";
 import { openBag, setupBag, sheet } from "./bag.js";
 import { TEXTS } from "./data/Texts.js";
+import { closeMenu, markPage, setupMenu } from "./menu.js";
 import { currentRoute, isInternal, moveOldLinks } from "./router.js";
-import { enterPage, measure, scene, tick } from "./scene.js";
+import { enterPage, keepHeader, measure, scene, tick } from "./scene.js";
 import { $, $$ } from "./utils.js";
 import { giftCards, views } from "./views.js";
 
@@ -20,15 +21,29 @@ const labelPause = () => {
 };
 
 const titleOf = ({ page, piece }) =>
-  ({ home: TEXTS.homeTitle, shop: TEXTS.shopTitle, missing: TEXTS.notFoundTitle })[page] || `${piece.name.ar} | ميرفا`;
+  ({ home: TEXTS.homeTitle, about: TEXTS.aboutTitle, shop: TEXTS.shopTitle, missing: TEXTS.notFoundTitle })[page] || `${piece.name.ar} | ميرفا`;
+
+/** Where a part of the page starts: /#gift opens on the gift section, under the header. */
+const sectionTop = (id) => {
+  const el = id && document.getElementById(id);
+  return el && app.contains(el) ? el.getBoundingClientRect().top + scrollY + innerHeight * 0.06 : 0;
+};
+
+function scrollToSection(id) {
+  const y = sectionTop(id);
+  keepHeader(1.8);
+  if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+  else scrollTo({ top: y, behavior: scene.calm ? "instant" : "smooth" });
+}
 
 function render({ restore = false, fromPhoto = null } = {}) {
   route = currentRoute();
   app.innerHTML = views[route.page](route);
   document.body.className = route.page;
   document.title = titleOf(route);
+  markPage(route.page);
   labelPause();
-  const y = restore ? scrollPositions[route.key] || 0 : 0;
+  const y = restore ? scrollPositions[route.key] || 0 : sectionTop(route.section);
   // a wheel scroll still gliding must not carry on in the new page
   lenis?.stop();
   lenis?.start();
@@ -61,6 +76,13 @@ document.addEventListener("click", (event) => {
   const fromPhoto = tappedPhoto(link);
   rememberScroll();
   openBag(false);
+  closeMenu();
+  // another part of the page already open: go there, without drawing the page again
+  if (route.page === "home" && link.pathname === location.pathname) {
+    history.replaceState(null, "", link.href);
+    scrollToSection(link.hash.slice(1));
+    return;
+  }
   if (link.href !== location.href) history.pushState(null, "", link.href);
   render({ fromPhoto });
 });
@@ -69,6 +91,7 @@ history.scrollRestoration = "manual";
 addEventListener("popstate", () => {
   rememberScroll();
   openBag(false);
+  closeMenu();
   render({ restore: true });
 });
 
@@ -127,6 +150,7 @@ document.addEventListener("pointerdown", (event) => {
 // ---------- start ----------
 
 setupBag();
+setupMenu();
 moveOldLinks();
 // Nothing may hold this back: a stalled font or a phone without WebGL still gets the whole page.
 render();

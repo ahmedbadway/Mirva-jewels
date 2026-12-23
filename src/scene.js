@@ -84,6 +84,7 @@ export function measure() {
 /** A new page is in place: start its entrance, and put the chain where the scroll is. */
 export function enterPage(fromPhoto) {
   measure();
+  keepHeader(0.4);
   entered = scene.now;
   const { chain } = scene;
   if (chain?.pts) {
@@ -102,8 +103,18 @@ export function enterPage(fromPhoto) {
   el.style.visibility = "hidden";
 }
 
+let headerStays = 0;
+
+/** A jump to another part of the page is not the visitor scrolling down: the header stays. */
+export function keepHeader(seconds) {
+  headerStays = scene.now + seconds;
+  headerUp = true;
+  header.classList.remove("hid");
+}
+
 function moveHeader(y, height) {
   header.classList.toggle("sc", y > height * 0.55);
+  if (scene.now < headerStays) headerY = y;
   if (Math.abs(y - headerY) > 6) {
     const up = y < headerY || y < 80;
     headerY = y;
