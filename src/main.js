@@ -1,14 +1,12 @@
 import "./styles.css";
+import "./shell.js"; // first: the modules below read its elements as they load
 import Lenis from "lenis";
 import { openBag, setupBag, sheet } from "./bag.js";
 import { TEXTS } from "./data/Texts.js";
 import { currentRoute, isInternal, moveOldLinks } from "./router.js";
+import { enterPage, measure, scene, tick } from "./scene.js";
 import { $, $$ } from "./utils.js";
-import { giftCards, shell, views } from "./views.js";
-
-document.body.insertAdjacentHTML("afterbegin", shell());
-// scene.js reads the shell's elements as it loads
-const { enterPage, measure, scene, tick } = await import("./scene.js");
+import { giftCards, views } from "./views.js";
 
 const app = $("#app");
 const finePointer = matchMedia("(pointer: fine)").matches;
@@ -127,8 +125,9 @@ document.addEventListener("pointerdown", (event) => {
 
 setupBag();
 moveOldLinks();
-await document.fonts.load("300 20px Alexandria", "مر").catch(() => {});
+// Nothing may hold this back: a stalled font or a phone without WebGL still gets the whole page.
 render();
+document.fonts?.ready.then(measure);
 
 let lastWidth = innerWidth;
 addEventListener("resize", () => {
@@ -161,13 +160,16 @@ requestAnimationFrame(function loop(now) {
 });
 
 // The chain comes last: the page is readable before three.js arrives, and without WebGL.
-const { Chain } = await import("./chain/Chain.js");
-try {
+async function startChain() {
+  const { Chain } = await import("./chain/Chain.js");
   const chain = new Chain($("#lay canvas"));
   await Promise.all($$(".cut[data-mask]").map((el) => chain.load(el.dataset.mask).ready));
   scene.chain = chain;
   measure();
-} catch (error) {
-  console.warn("The chain needs WebGL:", error);
 }
-document.documentElement.dataset.ready = "";
+
+startChain()
+  .catch((error) => console.warn("The page runs without its chain:", error))
+  .finally(() => {
+    document.documentElement.dataset.ready = "";
+  });
