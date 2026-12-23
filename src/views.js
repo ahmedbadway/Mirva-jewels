@@ -4,7 +4,8 @@ import { asset, categories, findPiece, products, reviewShots } from "./data/Cata
 import { glyphSvg, glyphText } from "./chain/glyphs.js";
 import { icons } from "./icons.js";
 import { askAbout, GIFT_HELP, whatsappHref } from "./order.js";
-import { homeHref, pieceHref, shopHref } from "./router.js";
+import { headerLinks, menuDialog } from "./menu.js";
+import { aboutHref, homeHref, pieceHref, shopHref } from "./router.js";
 import { arabicNumber, esc, isWide, priceText } from "./utils.js";
 
 const heading = (key, tag = "h2") =>
@@ -123,11 +124,11 @@ function house() {
   const wide = isWide();
   const [piece] = available([Config.home.house]);
   return `<section class="dar">${wide ? waypoint(40, 3) + waypoint(90, 8) : waypoint(60, 4) + waypoint(97, 8)}${heading("dar")}${
-    wide ? waypoint(48, 30) + waypoint(36, 38, -1) : waypoint(5, 24) + waypoint(4, 34, 0, 0.4)
-  }<p class="big">${lines("قبل عامين", "بدأنا نختار.")}</p>${wide ? "" : waypoint(6, 42, 0, 0.4) + waypoint(30, 50, -1, 0.4)}${piece ? cutout(piece) : ""}${
-    wide ? waypoint(20, 62, -1) + waypoint(46, 74) : waypoint(70, 64, -1, 0.4) + waypoint(92, 70)
-  }<p class="p2">${lines("نختار القليل، ونختاره بعناية.", "كل قطعة نفحصها في الضوء", "قبل أن تصل إليكِ،", "وما فيه عيب لا يُباع.")}</p>${wide ? "" : waypoint(94, 84)}<p class="p3">${lines("ونبقى معكِ", "بعد الشراء.")}</p>${
-    wide ? waypoint(70, 97) : waypoint(93, 100)
+    wide ? waypoint(48, 30) + waypoint(36, 42, -1) : waypoint(5, 28) + waypoint(4, 40, 0, 0.4)
+  }<p class="big">${lines("قبل عامين", "بدأنا نختار.")}</p>${wide ? "" : waypoint(6, 48, 0, 0.4) + waypoint(30, 58, -1, 0.4)}${piece ? cutout(piece) : ""}${
+    wide ? waypoint(20, 72, -1) + waypoint(46, 84) : waypoint(70, 72, -1, 0.4) + waypoint(93, 80)
+  }<div class="p2"><p>${lines("نختار القليل، ونختاره بعناية.")}</p>${button(aboutHref, "عن الدار")}</div>${
+    wide ? waypoint(70, 97) : waypoint(94, 100)
   }</section>`;
 }
 
@@ -155,7 +156,7 @@ export const giftCards = (budget) =>
     .join("");
 
 const gift = () =>
-  `<section class="gift">${waypoint(112, 2, 0, 0.2)}${waypoint(99, 7)}${heading("hadeya")}${waypoint(5, 33)}<p class="big">${lines("لا تعرف ما يناسبها؟", "ابدأ بالميزانية.")}</p><div class="chips" role="group" aria-label="الميزانية">${Config.giftBudgets
+  `<section class="gift" id="gift">${waypoint(112, 2, 0, 0.2)}${waypoint(99, 7)}${heading("hadeya")}${waypoint(5, 33)}<p class="big">${lines("لا تعرف ما يناسبها؟", "ابدأ بالميزانية.")}</p><div class="chips" role="group" aria-label="الميزانية">${Config.giftBudgets
     .map((b) => `<button data-budget="${b}" aria-pressed="${b === DEFAULT_BUDGET}">حتى ${arabicNumber(b)}</button>`)
     .join(
       "",
@@ -167,7 +168,7 @@ const reviews = () =>
     : "";
 
 const ordering = () =>
-  `<section class="ord">${waypoint(60, 4)}${waypoint(95, 9)}${heading("talab")}${waypoint(5, 38)}<ol><li>${lines("تختارين القطعة.")}<small>وتضيفينها إلى الحقيبة.</small></li><li>${lines("نؤكد الطلب معكِ.")}<small>برسالة على واتساب، قبل أي دفع.</small></li><li>${lines("نوصّلها إليكِ.")}<small>إلى كل المحافظات. والدفع بإنستاباي.</small></li></ol>${
+  `<section class="ord" id="order">${waypoint(60, 4)}${waypoint(95, 9)}${heading("talab")}${waypoint(5, 38)}<ol><li>${lines("تختارين القطعة.")}<small>وتضيفينها إلى الحقيبة.</small></li><li>${lines("نؤكد الطلب معكِ.")}<small>برسالة على واتساب، قبل أي دفع.</small></li><li>${lines("نوصّلها إليكِ.")}<small>إلى كل المحافظات. والدفع بإنستاباي.</small></li></ol>${
     isWide() ? waypoint(2, 70) : waypoint(2.5, 66, 0, 0.3)
   }${waypoint(8, 99)}</section>`;
 
@@ -181,6 +182,30 @@ const home = () =>
   reviews() +
   ordering() +
   footer();
+
+// ---------- the story ----------
+
+const STORY = [
+  ["نختار القليل", "لا نعرض كل ما نجده. نختار القطعة التي تكفي وحدها."],
+  ["نفحصها في الضوء", "كل قطعة نراجعها قبل أن تصل إليكِ، وما فيه عيب لا يُباع."],
+  ["ونبقى معكِ", "بعد الشراء أيضًا. رسالة على واتساب، ونرد عليكِ."],
+];
+
+function chapter([title, text], index, piece) {
+  const [before, after] = FEATURE_WAYS[isWide() ? "wide" : "phone"][index % 2];
+  return `<section class="ft ${index % 2 ? "l" : "r"}">${before}${piece ? cutout(piece) : ""}${after}<div class="tx"><h2>${lines(title)}</h2><p>${text}</p></div></section>`;
+}
+
+function about() {
+  const wide = isWide();
+  const [piece] = available([Config.home.house]);
+  const pieces = available(Config.home.about);
+  return `<section class="dar first">${waypoint(104, -2)}${heading("dar", "h1")}${
+    wide ? waypoint(48, 42) + waypoint(36, 56, -1) : waypoint(5, 36) + waypoint(4, 46, 0, 0.4)
+  }<p class="big">${lines("قبل عامين", "بدأنا نختار.")}</p>${wide ? "" : waypoint(6, 54, 0, 0.4) + waypoint(30, 68, -1, 0.4)}${piece ? cutout(piece) : ""}${
+    wide ? waypoint(24, 84, -1) + waypoint(50, 99) : waypoint(70, 86, -1, 0.4) + waypoint(93, 99)
+  }</section>${STORY.map((part, i) => chapter(part, i, pieces[i])).join("")}<section class="more">${waypoint(96, 30)}<p class="big">${lines("والباقي", "تحكيه القطع.")}</p><div class="row">${button(shopHref(), "كل القطع", { className: "fill" })}${button(whatsappHref(), "كلمينا", { icon: "whatsapp" })}</div>${waypoint(92, 99)}</section>${footer()}`;
+}
 
 // ---------- shop, one piece, wrong link ----------
 
@@ -230,6 +255,6 @@ const missing = () =>
   `<section class="missing">${waypoint(104, -2)}<h1>${lines("هذه الصفحة غير موجودة.")}</h1>${button(shopHref(), "كل القطع", { className: "fill" })}${waypoint(96, 60)}${waypoint(90, 99)}</section>${footer()}`;
 
 export const shell = () =>
-  `<header><a class="hb" href="${shopHref()}">القطع</a><a class="lg" href="${homeHref}" aria-label="ميرفا، الرئيسية">${glyphSvg("mirva")}</a><button class="hb" data-bag aria-haspopup="dialog">${icons.bag}<span class="bl">الحقيبة</span><span data-bag-count></span></button></header><main id="app"></main><div id="lay" aria-hidden="true"><canvas></canvas></div><img id="flip" alt=""><div id="sheet" role="dialog" aria-modal="true" aria-label="الحقيبة"><div class="sheet-back" data-close></div><div class="sheet-panel"></div></div>`;
+  `<header><button class="hb menu-open" data-menu aria-haspopup="dialog">${icons.menu}<span>القائمة</span></button>${headerLinks()}<a class="lg" href="${homeHref}" aria-label="ميرفا، الرئيسية">${glyphSvg("mirva")}</a><button class="hb" data-bag aria-haspopup="dialog">${icons.bag}<span class="bl">الحقيبة</span><span data-bag-count></span></button></header><main id="app"></main><div id="lay" aria-hidden="true"><canvas></canvas></div><img id="flip" alt=""><div id="sheet" role="dialog" aria-modal="true" aria-label="الحقيبة"><div class="sheet-back" data-close></div><div class="sheet-panel"></div></div>${menuDialog()}`;
 
-export const views = { home, shop, piece: piecePage, missing };
+export const views = { home, about, shop, piece: piecePage, missing };

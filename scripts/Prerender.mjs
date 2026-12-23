@@ -97,7 +97,7 @@ function productData(p) {
 // ---------- What a visitor without JavaScript (and a crawler that runs none) reads ----------
 const productList = (items) =>
   `<ul>${items.map((p) => `<li><a href="${href(productPath(p))}">${esc(p.name.ar)}</a>${p.price != null ? ` · ${esc(price(p.price))}` : ""}</li>`).join("")}</ul>`;
-const contactLine = `<p><a href="${href()}">الرئيسية</a> · <a href="${href("shop/")}">القطع</a>${wa ? ` · <a href="${wa}">واتساب</a>` : ""}</p>`;
+const contactLine = `<p><a href="${href()}">الرئيسية</a> · <a href="${href("shop/")}">القطع</a> · <a href="${href("about/")}">الدار</a>${wa ? ` · <a href="${wa}">واتساب</a>` : ""}</p>`;
 const enableJs =
   "<p>من فضلك شغّلي الجافاسكريبت لعرض الموقع كاملًا.</p>";
 
@@ -170,6 +170,19 @@ pages.push({
     ]),
   ],
   body: `<h1>القطع</h1><p>${esc(TEXTS.shopDescription)}</p>${productList(products)}${contactLine}`,
+});
+pages.push({
+  path: "about/",
+  title: TEXTS.aboutTitle,
+  description: TEXTS.aboutDescription,
+  graph: [
+    store,
+    crumbs([
+      [brandAr, url()],
+      ["الدار", url("about/")],
+    ]),
+  ],
+  body: `<h1>الدار</h1><p>${esc(TEXTS.aboutDescription)}</p>${contactLine}`,
 });
 for (const p of products) {
   const path = productPath(p);

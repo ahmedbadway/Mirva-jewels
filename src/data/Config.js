@@ -50,6 +50,8 @@ const Config = {
     featured: [5, 7, 9],
     // قطعة قسم "الدار" / The piece in the story section
     house: 12,
+    // قطع صفحة "الدار" / The pieces on the story page
+    about: [4, 10, 1],
     // قسم "للمساء" / The evening section
     evening: [3, 10, 4, 11, 6],
   },

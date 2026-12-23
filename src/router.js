@@ -1,5 +1,5 @@
 /*
- * Real URLs on the History API:  /   /shop/   /shop/#bangles   /product/3/
+ * Real URLs on the History API:  /   /#gift   /about/   /shop/   /shop/#bangles   /product/3/
  * The build writes an HTML file for each page (scripts/Prerender.mjs), so GitHub Pages answers them
  * directly with their own title and link preview. Links shared from the older sites still open.
  */
@@ -14,6 +14,8 @@ const decode = (text) => {
 };
 
 export const homeHref = BASE;
+export const aboutHref = `${BASE}about/`;
+export const sectionHref = (id) => `${BASE}#${id}`;
 export const shopHref = (slug) => `${BASE}shop/${slug ? `#${encodeURIComponent(slug)}` : ""}`;
 export const pieceHref = (code) => `${BASE}product/${encodeURIComponent(code)}/`;
 
@@ -22,7 +24,7 @@ export function moveOldLinks() {
   const old = location.hash.match(/^#\/(.*?)\/?$/);
   if (old) {
     const [page, code] = old[1].split("/");
-    const to = page === "shop" ? shopHref() : page === "product" && code ? pieceHref(decode(code)) : homeHref;
+    const to = page === "shop" ? shopHref() : page === "about" ? aboutHref : page === "product" && code ? pieceHref(decode(code)) : homeHref;
     history.replaceState(null, "", to);
   } else if (location.pathname === `${BASE}reviews/`) {
     history.replaceState(null, "", homeHref);
@@ -31,7 +33,8 @@ export function moveOldLinks() {
 
 export function currentRoute() {
   const path = `/${decode(location.pathname).slice(BASE.length)}`.replace(/index\.html$/, "").replace(/\/+$/, "");
-  if (path === "") return { page: "home", key: "home" };
+  if (path === "") return { page: "home", key: "home", section: location.hash.slice(1) };
+  if (path === "/about") return { page: "about", key: "about" };
   if (path === "/shop") {
     const category = categories.find((c) => c.slug === decode(location.hash.slice(1)));
     return { page: "shop", category, key: `shop:${category?.slug || ""}` };

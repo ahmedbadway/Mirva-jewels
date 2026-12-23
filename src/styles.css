@@ -1490,3 +1490,190 @@ header.on .hb {
 .missing h1 {
   font-size: 33px;
 }
+/* the menu: links in the header on wide screens, a full black page on the others */
+header .links {
+  display: none;
+}
+#menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border: 0;
+  background: #000;
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#menu[open] {
+  display: flex;
+  flex-direction: column;
+  animation: menu-in 0.5s var(--e);
+}
+@keyframes menu-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+html:has(#menu[open]) {
+  overflow: hidden;
+}
+.menu-top {
+  height: 64px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--m) - 8px);
+}
+.menu-top .hb {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+#menu ul {
+  list-style: none;
+  padding: 1svh var(--m) 0;
+}
+#menu li {
+  border-bottom: 1px solid var(--line);
+}
+#menu li > a {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0;
+  font-size: clamp(29px, 4.6svh, 40px);
+  font-weight: 300;
+  line-height: 1.4;
+  transition:
+    color 0.25s,
+    padding 0.4s var(--e);
+}
+#menu li > a:active,
+#menu li > a:hover {
+  color: var(--gold);
+  padding-inline-start: 12px;
+}
+#menu [aria-current] {
+  color: var(--gold);
+}
+#menu [aria-current]::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-inline-start: 14px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: -6px;
+  padding-bottom: 8px;
+}
+.kinds a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+  font-size: 18px;
+}
+.menu-end {
+  margin-top: auto;
+  padding: 24px var(--m) 14px;
+}
+.menu-end .btn {
+  width: 100%;
+}
+.menu-end p {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  margin-top: 8px;
+}
+.menu-end p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+  font-size: 15px;
+}
+@media (min-width: 1200px) {
+  .menu-open {
+    display: none !important;
+  }
+  header .links {
+    display: flex;
+    gap: clamp(2px, 0.6vw, 12px);
+    margin-inline-start: -14px;
+  }
+  header .links a {
+    position: relative;
+  }
+  header .links a::after {
+    content: "";
+    position: absolute;
+    inset: auto 14px 7px;
+    height: 1.5px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--e);
+  }
+  header .links a:hover::after,
+  header .links [aria-current]::after {
+    transform: none;
+  }
+  header .links [aria-current] {
+    color: var(--gold);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu[open] {
+    animation: none;
+  }
+}
+/* the story page */
+.dar .p2 .b2 {
+  margin-top: 26px;
+}
+.dar.first {
+  padding-top: calc(64px + 9svh);
+}
+.more {
+  padding: 22svh var(--m) 0;
+}
+.more .big {
+  font-size: 33px;
+  line-height: 1.45;
+}
+.more .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+}
+.more .b2 {
+  min-height: 54px;
+}
+@media (min-width: 760px) {
+  .dar.first {
+    padding-top: calc(84px + 11svh);
+  }
+  .more .big {
+    font-size: clamp(38px, 3.7vw, 58px);
+  }
+}
+#menu:focus {
+  outline: none;
+}
