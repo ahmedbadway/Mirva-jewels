@@ -4,6 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ميرفا Mirva Jewels</title>
+    <script>
+      // A page kept from before an update asks for files that are gone: fetch the page again, once.
+      addEventListener(
+        "error",
+        ({ target }) => {
+          if (target.tagName !== "SCRIPT" && target.rel !== "stylesheet") return;
+          const url = new URL(location.href);
+          if (url.searchParams.has("fresh")) return;
+          url.searchParams.set("fresh", Date.now());
+          location.replace(url);
+        },
+        true,
+      );
+    </script>
     <meta name="description" content="حُليّ مطلية بلون الذهب." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/png" href="/generated/icon-192.png" />

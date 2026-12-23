@@ -78,7 +78,7 @@ function hero() {
       waypoint(60, 56, -1.3, 0) +
       waypoint(88, 66, -1.3, 0) +
       waypoint(103, 82, -0.6, 0.2);
-  return `<section class="hero">${waypoint(104, -4)}${heading("mirva", "h1")}<div class="tx"><p>${lines("حُليّ بلون الذهب.", "قطعة واحدة تكفي.")}</p>${button(shopHref(), "كل القطع", { className: "fill" })}</div>${
+  return `<section class="hero">${waypoint(104, -4)}${heading("mirva", "h1")}<div class="tx"><p>${lines("حُلي بلون الذهب.", "قطعة واحدة تكفي.")}</p>${button(shopHref(), "كل القطع", { className: "fill" })}</div>${
     wide ? "" : waypoint(3, 50, 0, 0.3)
   }${piece ? cutout(piece, { inside }) : ""}${wide ? "" : waypoint(92, 99, 0, 0.6)}</section>`;
 }
