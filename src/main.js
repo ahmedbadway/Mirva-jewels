@@ -29,6 +29,9 @@ function render({ restore = false, fromPhoto = null } = {}) {
   document.title = titleOf(route);
   labelPause();
   const y = restore ? scrollPositions[route.key] || 0 : 0;
+  // a wheel scroll still gliding must not carry on in the new page
+  lenis?.stop();
+  lenis?.start();
   scrollTo({ top: y, behavior: "instant" });
   lenis?.resize();
   lenis?.scrollTo(y, { immediate: true, force: true });
