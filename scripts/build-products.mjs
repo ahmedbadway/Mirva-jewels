@@ -9,13 +9,14 @@
  *   products/<code>/1.jpg, 2.png ...   photos, numbered (jpg / jpeg / png / webp)
  *   products/<code>/spin/01.webp ...   optional 360° frames
  *   assets/logo/logo.(svg|png|webp|jpg) transparent is best; an opaque one is cut to a round seal
- *   assets/video/hero.(mp4|webm)       optional hero video
+ *   assets/pieces/<code>/...           the same photos prepared for the black site (see pieces.json)
+ *   assets/film/*.webp                 16 frames of light on the clear film over the necklaces
  *   assets/reviews/*                   WhatsApp screenshots
  *   assets/reviews/samples/*           marked sample images, used only while there is no screenshot
  *   assets/og-image.(jpg|png|webp)     optional link-preview image
  *
  * Writes (git-ignored, rebuilt every run):
- *   public/generated/...               WebP images, logo, icons, og-image (+ one per product), video
+ *   public/generated/...               WebP images, masks, logo, icons, og-image (+ one per product)
  *   src/data/generated/products.json, reviews.json, media.json
  *
  * Owner mistakes never fail the build: they print a warning (shown in the
@@ -26,6 +27,7 @@ import {
 } from "node:fs";
 import { join, extname, basename } from "node:path";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import sharp from "sharp";
 
 const PRODUCTS = "products";
@@ -204,8 +206,17 @@ mkdirSync(DATA, { recursive: true });
 // Link previews (WhatsApp, Facebook): 1200x630 JPG, the size and format every app reads
 const OG_BG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <defs><radialGradient id="a" cx="0.5" cy="0.45" r="0.8">
-    <stop offset="0" stop-color="#26231d"/><stop offset="0.6" stop-color="#12110e"/><stop offset="1" stop-color="#070706"/>
+    <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000"/>
   </radialGradient></defs><rect width="1200" height="630" fill="url(#a)"/></svg>`);
+
+// Prepared photos -------------------------------------------------------------
+// assets/pieces holds each photo with its cloth turned solid black, a cut-out of the piece, and a
+// mask that lets the gold chain pass behind it. pieces.json keeps the fingerprint of the photo each
+// one was made from: when the owner uploads a new photo, the fingerprint no longer matches and the
+// site shows the new photo as it is, never an old picture of the piece.
+const PIECES = join(ASSETS, "pieces");
+const prepared = isFile(join(PIECES, "pieces.json")) ? JSON.parse(readFileSync(join(PIECES, "pieces.json"), "utf8")) : {};
+const fingerprint = (file) => createHash("sha1").update(readFileSync(file)).digest("hex");
 
 // Products ------------------------------------------------------------------
 const products = [];
@@ -240,7 +251,23 @@ for (const code of codes) {
   mkdirSync(outDir, { recursive: true });
   const photos = [];
   let firstPhoto = null;
-  for (const { n, file } of numberedImages(dir, label)) {
+  const ready = prepared[code];
+  const originals = numberedImages(dir, label);
+  const fresh = new Set(originals.filter(({ n, file }) => ready?.photos[n] === fingerprint(file)).map(({ n }) => n));
+  if (ready) {
+    // the piece alone comes first, then photos of it worn, then any the owner added
+    const place = ({ n }) => (ready.order.includes(n) ? ready.order.indexOf(n) : 100 + n);
+    originals.sort((a, b) => place(a) - place(b));
+  }
+  if (ready && fresh.size < originals.length) {
+    warn("New photo", `${label}: a new photo was uploaded, so it shows with its own background until it is prepared for the black site.`);
+  }
+  for (const { n, file: original } of originals) {
+    const black = join(PIECES, code, `${n}.webp`);
+    const file = fresh.has(n) && isFile(black) ? black : original;
+    const maskFile = join(PIECES, code, `${n}-mask.png`);
+    const mask = fresh.has(n) && isFile(maskFile) ? `generated/products/${safeCode}/${n}-mask.png` : null;
+    if (mask) copyFileSync(maskFile, join("public", mask));
     firstPhoto ??= file;
     const big = await toWebp(file, join(outDir, `${n}.webp`), PHOTO_MAX);
     await toWebp(file, join(outDir, `${n}-${PHOTO_SM}.webp`), PHOTO_SM);
@@ -249,7 +276,21 @@ for (const code of codes) {
       srcSm: `generated/products/${safeCode}/${n}-${PHOTO_SM}.webp`,
       w: big.w,
       h: big.h,
+      mask,
     });
+  }
+  let cut = null;
+  if (ready?.cut && fresh.has(ready.cut) && isFile(join(PIECES, code, "cut.webp"))) {
+    const { width, height } = await sharp(join(PIECES, code, "cut.webp")).metadata();
+    copyFileSync(join(PIECES, code, "cut.webp"), join(outDir, "cut.webp"));
+    const hasMask = isFile(join(PIECES, code, "cut-mask.png"));
+    if (hasMask) copyFileSync(join(PIECES, code, "cut-mask.png"), join(outDir, "cut-mask.png"));
+    cut = {
+      src: `generated/products/${safeCode}/cut.webp`,
+      w: width,
+      h: height,
+      mask: hasMask ? `generated/products/${safeCode}/cut-mask.png` : null,
+    };
   }
   if (!photos.length) warn("No photos", `${label} has no photos yet. Upload 1.jpg.`);
 
@@ -287,6 +328,7 @@ for (const code of codes) {
     available,
     description: { ar: f.descriptionAr || "", en: f.descriptionEn || f.descriptionAr || "" },
     photos,
+    cut,
     og,
     spin,
   });
@@ -442,24 +484,20 @@ if (ogFile) {
   await sharp(OG_BG).composite([{ input: mark, gravity: "center" }]).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, "og-image.jpg"));
 }
 
-// Hero video ----------------------------------------------------------------
-let video = null;
-const videoFile = pickNewest(join(ASSETS, "video"), "hero", new Set([".mp4", ".webm"]));
-if (videoFile) {
-  const ext = extname(videoFile).toLowerCase();
-  mkdirSync(join(OUT, "video"), { recursive: true });
-  copyFileSync(videoFile, join(OUT, "video", `hero${ext}`));
-  const mb = statSync(videoFile).size / 1024 / 1024;
-  if (mb > 12) warn("Video size", `assets/video/${basename(videoFile)} is ${mb.toFixed(1)} MB. Keep it under 8 MB (720p, no sound) so phones load it fast.`);
-  video = { src: `generated/video/hero${ext}`, type: ext === ".webm" ? "video/webm" : "video/mp4" };
+// The clear film over the necklaces ------------------------------------------
+const filmDir = join(ASSETS, "film");
+const film = isDir(filmDir) ? readdirSync(filmDir).filter((f) => f.endsWith(".webp")).sort() : [];
+if (film.length) {
+  mkdirSync(join(OUT, "film"), { recursive: true });
+  for (const frame of film) copyFileSync(join(filmDir, frame), join(OUT, "film", frame));
 }
 
 // Data ----------------------------------------------------------------------
 writeFileSync(join(DATA, "products.json"), JSON.stringify(products, null, 2));
 writeFileSync(join(DATA, "reviews.json"), JSON.stringify(reviews, null, 2));
-writeFileSync(join(DATA, "media.json"), JSON.stringify({ logo, logoSet, video, og: existsSync(join(OUT, "og-image.jpg")) ? "generated/og-image.jpg" : null }, null, 2));
+writeFileSync(join(DATA, "media.json"), JSON.stringify({ logo, logoSet, film: film.map((f) => `generated/film/${f}`), og: existsSync(join(OUT, "og-image.jpg")) ? "generated/og-image.jpg" : null }, null, 2));
 
 console.log(
   `[content] ${products.length} product(s), ${reviews.length} review ${sampleReviews ? "sample image(s)" : "screenshot(s)"}, ` +
-    `logo: ${logo ? "yes" : "no"}, video: ${video ? "yes" : "no"}, warnings: ${warnings}.`,
+    `logo: ${logo ? "yes" : "no"}, warnings: ${warnings}.`,
 );

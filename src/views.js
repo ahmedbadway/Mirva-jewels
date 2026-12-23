@@ -1,0 +1,235 @@
+// The pages, as HTML. waypoint() marks where the chain passes; heading() is a word it weaves through.
+import Config from "./data/Config.js";
+import { asset, categories, findPiece, products, reviewShots } from "./data/Catalog.js";
+import { glyphSvg, glyphText } from "./chain/glyphs.js";
+import { icons } from "./icons.js";
+import { askAbout, GIFT_HELP, whatsappHref } from "./order.js";
+import { homeHref, pieceHref, shopHref } from "./router.js";
+import { arabicNumber, esc, isWide, priceText } from "./utils.js";
+
+const heading = (key, tag = "h2") =>
+  `<${tag} class="gl" data-g="${key}"><span class="vh">${glyphText(key)}</span>${glyphSvg(key)}</${tag}>`;
+
+/** x and y in % of the section; depth < 0 passes behind the pieces; sway = how freely it swings there. */
+const waypoint = (x, y, depth = 0, sway = 1) =>
+  `<i class="w" style="--x:${x}%;--y:${y}%" data-z="${depth}" data-k="${sway}"></i>`;
+
+const lines = (...texts) => texts.map((t) => `<span class="ln"><span>${t}</span></span>`).join("");
+
+const button = (href, text, { icon = "arrow", label = "", className = "" } = {}) =>
+  `<a class="b2 ${className}" href="${esc(href)}" ${/^http/.test(href) ? 'target="_blank" rel="noopener"' : ""} ${
+    label ? `aria-label="${esc(label)}"` : ""
+  }><span>${text}</span>${icons[icon]}</a>`;
+
+const priceOf = (piece) => (piece.available ? priceText(piece.price) : '<span class="sold">غير متاحة الآن</span>');
+
+function photo(shot, { alt = "", eager = false, weave = false, sizes = "(max-width: 759px) 60vw, 30vw" } = {}) {
+  return `<span class="fig" ${weave && shot.mask ? `data-mask="${asset(shot.mask)}"` : ""} style="aspect-ratio:${shot.w}/${shot.h}"><img src="${asset(shot.src)}" srcset="${asset(shot.srcSm)} 640w, ${asset(shot.src)} ${shot.w}w" sizes="${sizes}" alt="${esc(alt)}" width="${shot.w}" height="${shot.h}" ${eager ? "" : 'loading="lazy"'} decoding="async"></span>`;
+}
+
+const card = (piece, options) =>
+  `<a href="${pieceHref(piece.code)}">${piece.photos[0] ? photo(piece.photos[0], options) : ""}<span class="pn">${esc(piece.name.ar)}</span><span class="pr">${priceOf(piece)}${icons.arrow}</span></a>`;
+
+/** A piece with no background. film: under the clear film. inside: waypoints that thread the chain through it. */
+function cutout(piece, { film = false, inside = "" } = {}) {
+  const image = piece.cut || piece.photos[0];
+  if (!image) return "";
+  const threaded = inside && piece.cut?.mask;
+  return `<a class="fig cut ${film ? "glass" : ""} ${piece.cut ? "" : "photo"}" href="${pieceHref(piece.code)}" aria-label="${esc(piece.name.ar)}" ${
+    threaded ? `data-mask="${asset(piece.cut.mask)}"` : ""
+  } style="aspect-ratio:${image.w}/${image.h}"><span class="in"><img src="${asset(image.src)}" alt="${esc(piece.name.ar)}" width="${image.w}" height="${image.h}" decoding="async"></span>${
+    film ? '<canvas class="plx" width="600" height="800"></canvas>' : ""
+  }${threaded ? inside : ""}</a>`;
+}
+
+function footer() {
+  const { instagram, tiktok, facebook } = Config.social;
+  const social = [
+    [instagram, "إنستجرام"],
+    [tiktok, "تيك توك"],
+    [facebook, "فيسبوك"],
+  ].filter(([href]) => href);
+  return `<footer>${waypoint(88, 2)}${heading("mirva", "div")}<nav class="fl" aria-label="روابط">${button(shopHref(), "كل القطع")}${button(whatsappHref(), "واتساب", { icon: "whatsapp" })}${social
+    .map(([href, name]) => button(href, name, { icon: "out" }))
+    .join(
+      "",
+    )}</nav><p>القاهرة. كل القطع مطلية بلون الذهب، وبعض الصور مولّدة بالذكاء الاصطناعي.</p><button class="b3" data-pause></button></footer>`;
+}
+
+const available = (codes) => codes.map(findPiece).filter((piece) => piece?.available);
+
+// ---------- home ----------
+
+function hero() {
+  const wide = isWide();
+  const [piece] = available([Config.home.hero]);
+  const inside = wide
+    ? waypoint(101, 50, -1, 0.2) +
+      waypoint(62, 56, -1.3, 0) +
+      waypoint(37, 53, -1.3, 0) +
+      waypoint(24, 50, 1, 0) +
+      waypoint(9, 52, 1.2, 0) +
+      waypoint(-4, 68, 1, 0.2) +
+      waypoint(20, 103, 0, 0.4)
+    : waypoint(-7, 38, 1, 0.2) +
+      waypoint(8, 47, 1.2, 0) +
+      waypoint(24, 50, 1, 0) +
+      waypoint(37, 52, -1.3, 0) +
+      waypoint(60, 56, -1.3, 0) +
+      waypoint(88, 66, -1.3, 0) +
+      waypoint(103, 82, -0.6, 0.2);
+  return `<section class="hero">${waypoint(104, -4)}${heading("mirva", "h1")}<div class="tx"><p>${lines("حُليّ بلون الذهب.", "قطعة واحدة تكفي.")}</p>${button(shopHref(), "كل القطع", { className: "fill" })}</div>${
+    wide ? "" : waypoint(3, 50, 0, 0.3)
+  }${piece ? cutout(piece, { inside }) : ""}${wide ? "" : waypoint(92, 99, 0, 0.6)}</section>`;
+}
+
+// the chain's way around each of the featured pieces: before the photo, after it
+const FEATURE_WAYS = {
+  wide: [
+    [waypoint(56, 14) + waypoint(66, 42, -1), waypoint(80, 70, -1) + waypoint(50, 86, 0)],
+    [waypoint(46, 10) + waypoint(34, 40, -1), waypoint(20, 64, -1) + waypoint(50, 88, 0)],
+  ],
+  phone: [
+    [
+      waypoint(93, 15) + waypoint(88, 34, 0) + waypoint(70, 46, -1, 0.4),
+      waypoint(18, 60, -1, 0.4) + waypoint(6, 74) + waypoint(7, 96),
+    ],
+    [
+      waypoint(10, 14) + waypoint(12, 32) + waypoint(34, 46, -1, 0.4),
+      waypoint(70, 62, -1, 0.4) + waypoint(93, 73) + waypoint(94, 96),
+    ],
+  ],
+};
+
+function featured(piece, index) {
+  const [before, after] = FEATURE_WAYS[isWide() ? "wide" : "phone"][index % 2];
+  return `<section class="ft ${index % 2 ? "l" : "r"}">${before}${cutout(piece, { film: true })}${after}<div class="tx"><h2>${lines(esc(piece.name.ar))}</h2><p>${lines(esc(piece.description.ar))}</p><div class="row"><span class="pr">${priceText(piece.price)}</span>${button(pieceHref(piece.code), "التفاصيل", { label: `تفاصيل ${piece.name.ar}` })}</div></div></section>`;
+}
+
+function categoryList() {
+  const wide = isWide();
+  const rows = categories.map(({ name, slug, items }) => {
+    const image = (items.find((p) => p.cut) || {}).cut || items[0].photos[0];
+    return `<li><a href="${shopHref(slug)}"><span>${esc(name)}</span><em>${arabicNumber(items.length)}</em>${
+      image ? `<img src="${asset(image.src)}" alt="" loading="lazy" width="74" height="98">` : "<i></i>"
+    }${icons.arrow}</a></li>`;
+  });
+  return `<section class="cat">${wide ? waypoint(70, 4) : waypoint(50, 3) + waypoint(92, 9)}${heading("qita")}<ul>${rows.join("")}</ul>${
+    wide ? waypoint(2.5, 55) + waypoint(2, 97) : waypoint(3, 50, 0, 0.3) + waypoint(2.5, 75, 0, 0.3) + waypoint(6, 99)
+  }</section>`;
+}
+
+function house() {
+  const wide = isWide();
+  const [piece] = available([Config.home.house]);
+  return `<section class="dar">${wide ? waypoint(40, 3) + waypoint(90, 8) : waypoint(60, 4) + waypoint(97, 8)}${heading("dar")}${
+    wide ? waypoint(48, 30) + waypoint(36, 38, -1) : waypoint(5, 24) + waypoint(4, 34, 0, 0.4)
+  }<p class="big">${lines("قبل عامين", "بدأنا نختار.")}</p>${wide ? "" : waypoint(6, 42, 0, 0.4) + waypoint(30, 50, -1, 0.4)}${piece ? cutout(piece) : ""}${
+    wide ? waypoint(20, 62, -1) + waypoint(46, 74) : waypoint(70, 64, -1, 0.4) + waypoint(92, 70)
+  }<p class="p2">${lines("نختار القليل، ونختاره بعناية.", "كل قطعة نفحصها في الضوء", "قبل أن تصل إليكِ،", "وما فيه عيب لا يُباع.")}</p>${wide ? "" : waypoint(94, 84)}<p class="p3">${lines("ونبقى معكِ", "بعد الشراء.")}</p>${
+    wide ? waypoint(70, 97) : waypoint(93, 100)
+  }</section>`;
+}
+
+function evening() {
+  const pieces = available(Config.home.evening).filter((piece) => piece.cut);
+  if (!pieces.length) return "";
+  const slides = pieces.map((piece, i) => {
+    const { src, w, h } = piece.cut;
+    // tall pieces are limited by height, wide ones by width
+    const shape = h / w > 1.6 ? "tall" : h / w > 1.2 ? "mid" : "";
+    return `<a class="sl ${shape}" href="${pieceHref(piece.code)}" style="z-index:${i}"><span class="im"><img src="${asset(src)}" alt="${esc(piece.name.ar)}" loading="lazy" width="${w}" height="${h}"></span><span class="cp"><span class="nm">${esc(piece.name.ar)}</span><span class="pr">${priceText(piece.price)}</span><span class="b2"><span>التفاصيل</span>${icons.arrow}</span></span></a>`;
+  });
+  // the chain leaves on one side and comes back on the other, out of sight behind the slides
+  return `<section class="eve" data-dark><div class="top">${heading("masaa")}<p>${lines("قطعة تُرى من بعيد.")}</p>${waypoint(-6, 80)}${waypoint(-22, 101, 0, 0.2)}</div><div class="stg" style="height:${100 + 92.5 * (pieces.length - 1)}svh"><div class="stk">${slides.join("")}</div>${waypoint(-25, 20, -1, 0)}${waypoint(-25, 45, -1, 0)}${waypoint(125, 65, -1, 0)}${waypoint(125, 96, -1, 0)}</div></section>`;
+}
+
+export const DEFAULT_BUDGET = Config.giftBudgets[1] ?? Config.giftBudgets[0];
+
+export const giftCards = (budget) =>
+  products
+    .filter((p) => p.available && p.price <= budget)
+    .sort((a, b) => b.price - a.price)
+    .slice(0, 4)
+    .map((piece) => card(piece))
+    .join("");
+
+const gift = () =>
+  `<section class="gift">${waypoint(112, 2, 0, 0.2)}${waypoint(99, 7)}${heading("hadeya")}${waypoint(5, 33)}<p class="big">${lines("لا تعرف ما يناسبها؟", "ابدأ بالميزانية.")}</p><div class="chips" role="group" aria-label="الميزانية">${Config.giftBudgets
+    .map((b) => `<button data-budget="${b}" aria-pressed="${b === DEFAULT_BUDGET}">حتى ${arabicNumber(b)}</button>`)
+    .join(
+      "",
+    )}</div><div class="rs" data-gifts>${giftCards(DEFAULT_BUDGET)}</div><p class="ask">${button(whatsappHref(GIFT_HELP), "اسألنا، ونختار معك", { icon: "whatsapp" })}</p>${waypoint(2, 60, 0, 0.2)}${waypoint(3, 97)}</section>`;
+
+const reviews = () =>
+  reviewShots.length
+    ? `<section class="shots"><h2>من رسائل واتساب</h2><div class="rs">${reviewShots.map((shot) => photo(shot, { alt: "رسالة من عميلة على واتساب" })).join("")}</div></section>`
+    : "";
+
+const ordering = () =>
+  `<section class="ord">${waypoint(60, 4)}${waypoint(95, 9)}${heading("talab")}${waypoint(5, 38)}<ol><li>${lines("تختارين القطعة.")}<small>وتضيفينها إلى الحقيبة.</small></li><li>${lines("نؤكد الطلب معكِ.")}<small>برسالة على واتساب، قبل أي دفع.</small></li><li>${lines("نوصّلها إليكِ.")}<small>إلى كل المحافظات. والدفع بإنستاباي.</small></li></ol>${
+    isWide() ? waypoint(2, 70) : waypoint(2.5, 66, 0, 0.3)
+  }${waypoint(8, 99)}</section>`;
+
+const home = () =>
+  hero() +
+  available(Config.home.featured).map(featured).join("") +
+  categoryList() +
+  house() +
+  evening() +
+  gift() +
+  reviews() +
+  ordering() +
+  footer();
+
+// ---------- shop, one piece, wrong link ----------
+
+function shop({ category }) {
+  const items = category ? category.items : products;
+  const chip = (href, name, current) => `<a href="${href}" ${current ? 'aria-current="page"' : ""}>${esc(name)}</a>`;
+  return `<section class="shop">${waypoint(104, -2)}${heading("qita", "h1")}${waypoint(4, isWide() ? 22 : 16)}<div class="chips" role="navigation" aria-label="الأقسام">${chip(shopHref(), "الكل", !category)}${categories
+    .map((c) => chip(shopHref(c.slug), c.name, c === category))
+    .join(
+      "",
+    )}</div><div class="grid" data-weave>${items.map((piece) => card(piece, { weave: true, sizes: "(max-width: 759px) 44vw, 28vw" })).join("")}</div></section>${footer()}`;
+}
+
+const spinView = ({ spin, name }) =>
+  `<span class="fig spin" data-spin="${asset(spin.base)}" data-frames="${spin.frames}" style="aspect-ratio:${spin.w}/${spin.h}"><img src="${asset(spin.base)}01.webp" alt="${esc(name.ar)}، اسحبي لتدويرها" draggable="false" width="${spin.w}" height="${spin.h}"></span>`;
+
+function piecePage({ piece }) {
+  const wide = isWide();
+  const near = products
+    .filter((p) => p !== piece && p.available)
+    .sort(
+      (a, b) =>
+        (b.category.ar === piece.category.ar) - (a.category.ar === piece.category.ar) ||
+        Math.abs(a.price - piece.price) - Math.abs(b.price - piece.price),
+    )
+    .slice(0, 4);
+  const gallery = piece.photos.map((shot, i) =>
+    photo(shot, { eager: i === 0, alt: piece.name.ar, sizes: "(max-width: 759px) 90vw, 36vw" }),
+  );
+  if (piece.spin) gallery.unshift(spinView(piece));
+  return `<section class="item">${
+    wide
+      ? waypoint(97.5, -2, 0, 0.3) + waypoint(97, 30, 0, 0.3) + waypoint(97.5, 60, 0, 0.3)
+      : waypoint(97.4, -2, 0, 0.08) + waypoint(97.4, 20, 0, 0.08) + waypoint(97.4, 45, 0, 0.08)
+  }<div class="gal" tabindex="0" aria-label="صور القطعة">${gallery.join("")}</div><div class="info"><h1>${lines(esc(piece.name.ar))}</h1><p class="pr">${priceOf(piece)}</p><p>${esc(piece.description.ar)}</p><div class="act">${
+    piece.available
+      ? `<button class="btn" data-add="${esc(piece.code)}"><span>أضيفي إلى الحقيبة</span>${icons.bag}</button>`
+      : ""
+  }${button(whatsappHref(askAbout(piece)), "اسألينا عنها", { icon: "whatsapp" })}</div><dl><div><dt>اللون</dt><dd>مطلي بلون الذهب</dd></div><div><dt>التوصيل</dt><dd>كل المحافظات</dd></div><div><dt>الدفع</dt><dd>إنستاباي، بعد التأكيد على واتساب</dd></div></dl></div>${
+    wide
+      ? waypoint(97, 88, 0, 0.3) + waypoint(84, 99)
+      : waypoint(97.4, 70, 0, 0.08) + waypoint(97.4, 88, 0, 0.08) + waypoint(94, 99)
+  }</section><section class="also">${waypoint(60, 8)}${waypoint(95, 16, 0, 0.5)}<h2>قطع قريبة منها</h2><div class="rs">${near.map((p) => card(p)).join("")}</div>${waypoint(97, 96, 0, 0.3)}</section>${footer()}`;
+}
+
+const missing = () =>
+  `<section class="missing">${waypoint(104, -2)}<h1>${lines("هذه الصفحة غير موجودة.")}</h1>${button(shopHref(), "كل القطع", { className: "fill" })}${waypoint(96, 60)}${waypoint(90, 99)}</section>${footer()}`;
+
+export const shell = () =>
+  `<header><a class="hb" href="${shopHref()}">القطع</a><a class="lg" href="${homeHref}" aria-label="ميرفا، الرئيسية">${glyphSvg("mirva")}</a><button class="hb" data-bag aria-haspopup="dialog">${icons.bag}<span class="bl">الحقيبة</span><span data-bag-count></span></button></header><main id="app"></main><div id="lay" aria-hidden="true"><canvas></canvas></div><img id="flip" alt=""><div id="sheet" role="dialog" aria-modal="true" aria-label="الحقيبة"><div class="sheet-back" data-close></div><div class="sheet-panel"></div></div>`;
+
+export const views = { home, shop, piece: piecePage, missing };

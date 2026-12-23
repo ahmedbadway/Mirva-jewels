@@ -13,22 +13,15 @@
     "lint": "eslint .",
     "placeholders": "node scripts/MakePlaceholders.mjs"
   },
-  "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
-    "i18next": "^27.2.11",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-i18next": "^18.0.3"
-  },
   "devDependencies": {
     "@eslint/js": "^9.30.0",
-    "@tailwindcss/vite": "^4.1.0",
-    "@vitejs/plugin-react": "^5.0.0",
     "eslint": "^9.30.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.3.0",
     "sharp": "^0.35.6",
-    "tailwindcss": "^4.1.0",
     "vite": "^7.0.0"
+  },
+  "dependencies": {
+    "lenis": "^1.3.32",
+    "three": "^0.188.0"
   }
 }

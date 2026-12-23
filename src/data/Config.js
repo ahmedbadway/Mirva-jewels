@@ -38,18 +38,24 @@ const Config = {
   // مصاريف الشحن بالجنيه، سيبيها فاضية لو بتتحدد حسب المحافظة على الواتساب [PLACEHOLDER] / Delivery fee in EGP; empty = agreed per governorate on WhatsApp [PLACEHOLDER]
   deliveryFee: "",
 
-  // اللغة اللي الموقع يفتح بيها أول مرة: "ar" أو "en" / Language on first visit: "ar" or "en"
-  defaultLanguage: "ar",
-
-  // الشكل اللي الموقع يفتح بيه أول مرة: "dark" أو "light" أو "system" (حسب الموبايل) / Theme on first visit: "dark", "light" or "system"
-  defaultTheme: "dark",
-
   // أقصى عدد من القطعة الواحدة في السلة / Max quantity of one item in the cart
   maxQuantity: 20,
 
-  // أكواد القطع اللي تظهر في "مختارات ميرفا" في الصفحة الرئيسية (لحد 4)، بالترتيب ده. لو فاضية بتظهر أول القطع المتاحة
-  // Product codes shown in "Mirva's picks" on the home page (up to 4), in this order. Empty = the first pieces in stock
-  featured: [7, 5, 4, 3],
+  // القطع اللي في الصفحة الرئيسية، بأكواد المنتجات. لو قطعة منهم "متاح: لا" بتختفي لوحدها
+  // Pieces on the home page, by product code. A sold-out piece drops out by itself
+  home: {
+    // أول قطعة في الموقع، السلسلة بتعدي من جواها / The first piece, with the chain running through it
+    hero: 1,
+    // التلاتة اللي في البلاستيك الشفاف / The three under the clear film
+    featured: [5, 7, 9],
+    // قطعة قسم "الدار" / The piece in the story section
+    house: 12,
+    // قسم "للمساء" / The evening section
+    evening: [3, 10, 4, 11, 6],
+  },
+
+  // ميزانيات الهدايا بالجنيه / Gift budgets in EGP
+  giftBudgets: [200, 400, 900],
 
   // كود التحقق من Google Search Console: الجزء اللي جوه content="..." بس، من غير الوسم كله [PLACEHOLDER]
   // Google Search Console verification code: only the value inside content="...", not the whole tag [PLACEHOLDER]
