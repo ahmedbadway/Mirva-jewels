@@ -38,7 +38,7 @@
 - **Colors:** solid black (#000) everywhere, no silk, video or sheer layer behind the pages; gold pieces; ivory text; deep wine red buttons with a thin gold edge. One theme, no light mode
 - **Language:** Arabic only, no Latin text mixed in. Refined, short copy. Never "مبروك يا عروسة" or other set phrases
 - **The chain:** real 3D links (three.js, `src/chain/`), never a twisted rope. It weaves through the heading letters and passes behind and through the pieces, follows the scroll and sways with it. It loads after the page; without WebGL the site works without it
-- **Pieces:** shown alone, no hand and no background. Photos of a piece worn appear only on its own page. The three featured pieces sit under a soft clear film with no outline
+- **Pieces:** shown alone, no hand and no background. Photos of a piece worn appear only on its own page. Each sits in a soft warm light; in lists, on a dark card (`.card`) with a bold name, a large price and the buy button
 - **Text motion:** whole lines slide up. No word-by-word or fade-in text
 - **Everything pressable** is a pill with an edge and an icon, a glint, and a ripple under the finger
 - **Fonts:** Alexandria, self-hosted in `public/fonts/`

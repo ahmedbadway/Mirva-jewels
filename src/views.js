@@ -6,7 +6,7 @@ import { icons } from "./icons.js";
 import { askAbout, GIFT_HELP, whatsappHref } from "./order.js";
 import { headerLinks, menuDialog } from "./menu.js";
 import { aboutHref, homeHref, pieceHref, shopHref } from "./router.js";
-import { arabicNumber, esc, isWide, priceText } from "./utils.js";
+import { arabicNumber, bigPrice, esc, isWide } from "./utils.js";
 
 const heading = (key, tag = "h2") =>
   `<${tag} class="gl" data-g="${key}"><span class="vh">${glyphText(key)}</span>${glyphSvg(key)}</${tag}>`;
@@ -22,7 +22,7 @@ const button = (href, text, { icon = "arrow", label = "", className = "" } = {})
     label ? `aria-label="${esc(label)}"` : ""
   }><span>${text}</span>${icons[icon]}</a>`;
 
-const priceOf = (piece) => (piece.available ? priceText(piece.price) : '<span class="sold">غير متاحة الآن</span>');
+const priceOf = (piece) => (piece.available ? bigPrice(piece.price) : '<span class="sold">غير متاحة الآن</span>');
 
 function photo(shot, { alt = "", eager = false, weave = false, sizes = "(max-width: 759px) 60vw, 30vw" } = {}) {
   return `<span class="fig" ${weave && shot.mask ? `data-mask="${asset(shot.mask)}"` : ""} style="aspect-ratio:${shot.w}/${shot.h}"><img src="${asset(shot.src)}" srcset="${asset(shot.srcSm)} 640w, ${asset(shot.src)} ${shot.w}w" sizes="${sizes}" alt="${esc(alt)}" width="${shot.w}" height="${shot.h}" ${eager ? "" : 'loading="lazy"'} decoding="async"></span>`;
@@ -30,21 +30,19 @@ function photo(shot, { alt = "", eager = false, weave = false, sizes = "(max-wid
 
 const buyButton = (piece, text) => `<button class="btn" data-add="${esc(piece.code)}"><span>${text}</span>${icons.bag}</button>`;
 
-const card = (piece, options) =>
-  `<div class="card"><a href="${pieceHref(piece.code)}">${piece.photos[0] ? photo(piece.photos[0], options) : ""}<span class="pn">${esc(piece.name.ar)}</span><span class="pr">${priceOf(piece)}${icons.arrow}</span></a>${
+const card = (piece) =>
+  `<div class="card"><a href="${pieceHref(piece.code)}"><span class="pic">${star(piece, { small: true })}</span><span class="pn">${esc(piece.name.ar)}</span><span class="pr">${priceOf(piece)}${icons.arrow}</span></a>${
     piece.available ? buyButton(piece, "أضيفي").replace("<button", `<button aria-label="أضيفي ${esc(piece.name.ar)} إلى الحقيبة"`) : ""
   }</div>`;
 
-/** A piece with no background. film: under the clear film. inside: waypoints that thread the chain through it. */
-function cutout(piece, { film = false, inside = "" } = {}) {
+/** A piece with no background, in its own light. inside: waypoints that thread the chain through it. */
+function cutout(piece, { inside = "" } = {}) {
   const image = piece.cut || piece.photos[0];
   if (!image) return "";
   const threaded = inside && piece.cut?.mask;
-  return `<a class="fig cut ${film ? "glass" : ""} ${piece.cut ? "" : "photo"}" href="${pieceHref(piece.code)}" aria-label="${esc(piece.name.ar)}" ${
+  return `<a class="fig cut ${piece.cut ? "" : "photo"}" href="${pieceHref(piece.code)}" aria-label="${esc(piece.name.ar)}" ${
     threaded ? `data-mask="${asset(piece.cut.mask)}"` : ""
-  } style="aspect-ratio:${image.w}/${image.h}"><span class="in"><img src="${asset(image.src)}" alt="${esc(piece.name.ar)}" width="${image.w}" height="${image.h}" decoding="async"></span>${
-    film ? '<canvas class="plx" width="600" height="800"></canvas>' : ""
-  }${threaded ? inside : ""}</a>`;
+  } style="aspect-ratio:${image.w}/${image.h}"><span class="in"><img src="${asset(image.src)}" alt="${esc(piece.name.ar)}" width="${image.w}" height="${image.h}" decoding="async"></span>${threaded ? inside : ""}</a>`;
 }
 
 function footer() {
@@ -108,19 +106,20 @@ const FEATURE_WAYS = {
 
 function featured(piece, index) {
   const [before, after] = FEATURE_WAYS[isWide() ? "wide" : "phone"][index % 2];
-  return `<section class="ft ${index % 2 ? "l" : "r"}">${before}${cutout(piece, { film: true })}${after}<div class="tx"><h2>${lines(esc(piece.name.ar))}</h2><p>${lines(esc(piece.description.ar))}</p><div class="row"><span class="pr">${priceText(piece.price)}</span>${button(pieceHref(piece.code), "التفاصيل", { label: `تفاصيل ${piece.name.ar}` })}</div></div></section>`;
+  return `<section class="ft ${index % 2 ? "l" : "r"}">${before}${cutout(piece)}${after}<div class="tx"><h2>${lines(esc(piece.name.ar))}</h2><p>${lines(esc(piece.description.ar))}</p><span class="pr">${bigPrice(piece.price)}</span><div class="row">${buyButton(piece, "أضيفي")}${button(pieceHref(piece.code), "التفاصيل", { label: `تفاصيل ${piece.name.ar}` })}</div></div></section>`;
 }
+
+const howMany = (n) =>
+  n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتان" : `${arabicNumber(n)} ${n <= 10 ? "قطع" : "قطعة"}`;
 
 function categoryList() {
   const wide = isWide();
   const rows = categories.map(({ name, slug, items }) => {
-    const image = (items.find((p) => p.cut) || {}).cut || items[0].photos[0];
-    return `<li><a href="${shopHref(slug)}"><span>${esc(name)}</span><em>${arabicNumber(items.length)}</em>${
-      image ? `<img src="${asset(image.src)}" alt="" loading="lazy" width="74" height="98">` : "<i></i>"
-    }${icons.arrow}</a></li>`;
+    const piece = items.find((p) => p.cut) || items[0];
+    return `<li><a href="${shopHref(slug)}"><span class="pic">${star(piece, { small: true, named: false })}</span><span class="pn">${esc(name)}</span><span class="n">${howMany(items.length)}${icons.arrow}</span></a></li>`;
   });
   return `<section class="cat">${wide ? waypoint(70, 4) : waypoint(50, 3) + waypoint(92, 9)}${heading("qita")}<ul>${rows.join("")}</ul>${
-    wide ? waypoint(2.5, 55) + waypoint(2, 97) : waypoint(3, 50, 0, 0.3) + waypoint(2.5, 75, 0, 0.3) + waypoint(6, 99)
+    wide ? waypoint(2.5, 55) + waypoint(2, 97) : waypoint(2, 50, -1, 0.3) + waypoint(2, 75, -1, 0.3) + waypoint(6, 100, -1)
   }</section>`;
 }
 
@@ -143,7 +142,7 @@ function evening() {
     const { src, w, h } = piece.cut;
     // tall pieces are limited by height, wide ones by width
     const shape = h / w > 1.6 ? "tall" : h / w > 1.2 ? "mid" : "";
-    return `<a class="sl ${shape}" href="${pieceHref(piece.code)}" style="z-index:${i}"><span class="im"><img src="${asset(src)}" alt="${esc(piece.name.ar)}" loading="lazy" width="${w}" height="${h}"></span><span class="cp"><span class="nm">${esc(piece.name.ar)}</span><span class="pr">${priceText(piece.price)}</span><span class="b2"><span>التفاصيل</span>${icons.arrow}</span></span></a>`;
+    return `<a class="sl ${shape}" href="${pieceHref(piece.code)}" style="z-index:${i}"><span class="im"><img src="${asset(src)}" alt="${esc(piece.name.ar)}" loading="lazy" width="${w}" height="${h}"></span><span class="cp"><span class="nm">${esc(piece.name.ar)}</span><span class="pr">${bigPrice(piece.price)}</span><span class="b2"><span>التفاصيل</span>${icons.arrow}</span></span></a>`;
   });
   // the chain leaves on one side and comes back on the other, out of sight behind the slides
   return `<section class="eve" data-dark><div class="top">${heading("masaa")}<p>${lines("قطعة تُرى من بعيد.")}</p>${waypoint(-6, 80)}${waypoint(-22, 101, 0, 0.2)}</div><div class="stg" style="height:${100 + 92.5 * (pieces.length - 1)}svh"><div class="stk">${slides.join("")}</div>${waypoint(-25, 20, -1, 0)}${waypoint(-25, 45, -1, 0)}${waypoint(125, 65, -1, 0)}${waypoint(125, 96, -1, 0)}</div></section>`;
@@ -164,17 +163,23 @@ const gift = () =>
     .map((b) => `<button data-budget="${b}" aria-pressed="${b === DEFAULT_BUDGET}">حتى ${arabicNumber(b)}</button>`)
     .join(
       "",
-    )}</div><div class="rs" data-gifts>${giftCards(DEFAULT_BUDGET)}</div><p class="ask">${button(whatsappHref(GIFT_HELP), "اسألنا، ونختار معك", { icon: "whatsapp" })}</p>${waypoint(2, 60, 0, 0.2)}${waypoint(3, 97)}</section>`;
+    )}</div><div class="rs" data-gifts>${giftCards(DEFAULT_BUDGET)}</div><p class="ask">${button(whatsappHref(GIFT_HELP), "اسألنا، ونختار معك", { icon: "whatsapp" })}</p>${waypoint(2, 60, -1, 0.2)}${waypoint(3, 97)}</section>`;
 
 const reviews = () =>
   reviewShots.length
     ? `<section class="shots"><h2>من رسائل واتساب</h2><div class="rs">${reviewShots.map((shot) => photo(shot, { alt: "رسالة من عميلة على واتساب" })).join("")}</div></section>`
     : "";
 
+const STEPS = [
+  ["تختارين القطعة", "وتضيفينها إلى الحقيبة."],
+  ["نؤكد الطلب معكِ", "برسالة على واتساب، قبل أي دفع."],
+  ["نوصّلها إليكِ", "إلى كل المحافظات. والدفع بإنستاباي."],
+];
+
 const ordering = () =>
-  `<section class="ord" id="order">${waypoint(60, 4)}${waypoint(95, 9)}${heading("talab")}${waypoint(5, 38)}<ol><li>${lines("تختارين القطعة.")}<small>وتضيفينها إلى الحقيبة.</small></li><li>${lines("نؤكد الطلب معكِ.")}<small>برسالة على واتساب، قبل أي دفع.</small></li><li>${lines("نوصّلها إليكِ.")}<small>إلى كل المحافظات. والدفع بإنستاباي.</small></li></ol>${
-    isWide() ? waypoint(2, 70) : waypoint(2.5, 66, 0, 0.3)
-  }${waypoint(8, 99)}</section>`;
+  `<section class="ord" id="order">${waypoint(60, 4)}${waypoint(95, 9)}${heading("talab")}${waypoint(5, 38)}<ol>${STEPS.map(([title, text], i) => `<li><i>${arabicNumber(i + 1)}</i><b>${title}</b><small>${text}</small></li>`).join("")}</ol>${
+    isWide() ? waypoint(2, 70) : waypoint(2, 66, -1, 0.3)
+  }${isWide() ? waypoint(8, 105, -1) : waypoint(8, 102, -1)}</section>`;
 
 const home = () =>
   hero() +
@@ -220,7 +225,7 @@ function shop({ category }) {
     .map((c) => chip(shopHref(c.slug), c.name, c === category))
     .join(
       "",
-    )}</div><div class="grid" data-weave>${items.map((piece) => card(piece, { weave: true, sizes: "(max-width: 759px) 44vw, 28vw" })).join("")}</div></section>${footer()}`;
+    )}</div><div class="grid" data-weave>${items.map((piece) => card(piece)).join("")}</div></section>${footer()}`;
 }
 
 const spinView = ({ spin, name }) =>
@@ -232,13 +237,13 @@ const FACTS = [
   ["shine", "مطلي", "بلون الذهب"],
 ];
 
-/** The piece alone on its page, as large as it fits: the empty edges of its cut-out are left out. */
-function star({ cut, photos, name }) {
+/** The piece alone, as large as it fits: the empty edges of its cut-out are left out. */
+function star({ cut, photos, name }, { small = false, named = true } = {}) {
   const image = cut || photos[0];
   if (!image) return "";
   const { x, y, w, h } = cut?.box || { x: 0, y: 0, w: image.w, h: image.h };
   const part = (n) => `${(n * 100).toFixed(2)}%`;
-  return `<div class="fig cut star ${cut ? "" : "photo"}" style="--ratio:${(w / h).toFixed(4)}"><img src="${asset(image.src)}" alt="${esc(name.ar)}" width="${image.w}" height="${image.h}" decoding="async" style="width:${part(image.w / w)};left:${part(-x / w)};top:${part(-y / h)}"></div>`;
+  return `<span class="fig cut star ${cut ? "" : "photo"}" style="--ratio:${(w / h).toFixed(4)}"><img src="${asset(small ? image.srcSm : image.src)}" alt="${named ? esc(name.ar) : ""}" width="${image.w}" height="${image.h}" ${small ? 'loading="lazy"' : ""} decoding="async" style="width:${part(image.w / w)};left:${part(-x / w)};top:${part(-y / h)}"></span>`;
 }
 
 function piecePage({ piece }) {
@@ -260,9 +265,7 @@ function piecePage({ piece }) {
     wide
       ? waypoint(98, -2, 0, 0.3) + waypoint(98, 30, 0, 0.3) + waypoint(98, 60, 0, 0.3)
       : waypoint(2.6, -2, 0, 0.08) + waypoint(2.6, 20, 0, 0.08) + waypoint(2.6, 45, 0, 0.08)
-  }<div class="stage-lit"><h1>${lines(esc(piece.name.ar))}</h1>${star(piece)}<p class="about">${esc(piece.description.ar)}</p></div><ul class="facts">${FACTS.map(([icon, ...text]) => `<li>${icons[icon]}<span>${text.join(" <br>")}</span></li>`).join("")}</ul><div class="buybar"><span class="pr">${
-    piece.available ? `<b>${arabicNumber(piece.price)}</b> جنيه` : priceOf(piece)
-  }</span>${piece.available ? buyButton(piece, "أضيفي إلى الحقيبة") : ""}</div><div class="ask">${button(whatsappHref(askAbout(piece)), "اسألينا عنها", { icon: "whatsapp" })}</div>${
+  }<div class="stage-lit"><h1>${lines(esc(piece.name.ar))}</h1>${star(piece)}<p class="about">${esc(piece.description.ar)}</p></div><ul class="facts">${FACTS.map(([icon, ...text]) => `<li>${icons[icon]}<span>${text.join(" <br>")}</span></li>`).join("")}</ul><div class="buybar"><span class="pr">${priceOf(piece)}</span>${piece.available ? buyButton(piece, "أضيفي إلى الحقيبة") : ""}</div><div class="ask">${button(whatsappHref(askAbout(piece)), "اسألينا عنها", { icon: "whatsapp" })}</div>${
     gallery.length
       ? `<h2 class="near">من قريب</h2><div class="gal" tabindex="0" aria-label="صور القطعة">${gallery.join("")}</div>`
       : ""

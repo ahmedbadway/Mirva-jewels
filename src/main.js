@@ -64,11 +64,12 @@ function rememberScroll() {
 
 /** The photo a tap started from, when it can travel to the next page. */
 function tappedPhoto(link) {
-  if (link.closest(".sl") || link.matches(".cut:not(.glass)")) return null;
   const image = $("img", link);
-  if (!image || !link.pathname.includes("/product/")) return null;
-  const { left, top, width } = image.getBoundingClientRect();
-  return { src: image.currentSrc || image.src, box: { x: left, y: top, w: width } };
+  if (link.closest(".sl") || !image || !link.pathname.includes("/product/")) return null;
+  // outside the cards a cut-out keeps its empty edges: the piece is about 0.7 of the width
+  const star = $(".star", link);
+  const { left, top, width, height } = (star || image).getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2, w: width * (star ? 1 : 0.7) };
 }
 
 /** The first photos of the page a link opens. */

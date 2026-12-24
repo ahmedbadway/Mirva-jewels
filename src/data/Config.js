@@ -46,7 +46,7 @@ const Config = {
   home: {
     // أول قطعة في الموقع، السلسلة بتعدي من جواها / The first piece, with the chain running through it
     hero: 1,
-    // التلاتة اللي في البلاستيك الشفاف / The three under the clear film
+    // التلات قطع الكبيرة بعد أول قطعة / The three large pieces after the first one
     featured: [5, 7, 9],
     // قطعة قسم "الدار" / The piece in the story section
     house: 12,

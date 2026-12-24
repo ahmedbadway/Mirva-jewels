@@ -3,7 +3,6 @@
  * only writes transforms, so scrolling never makes the browser lay the page out again.
  */
 import { chainRoute } from "./chain/route.js";
-import { drawFilm } from "./film.js";
 import { sheet } from "./bag.js";
 import { $, $$, clamp, easeInOut, easeOut } from "./utils.js";
 
@@ -20,7 +19,7 @@ export const scene = {
 };
 
 let width = 0;
-let items = { lines: [], photos: [], cuts: [], headings: [], stage: null, dark: [] };
+let items = { lines: [], photos: [], cuts: [], cards: [], headings: [], stage: null, dark: [] };
 let entered = 0;
 let lastY = 0;
 let velocity = 0;
@@ -49,11 +48,11 @@ export function measure() {
     cuts: $$(".cut", app).map((el, i) => ({
       el,
       image: $("img", el),
-      film: $(".plx", el)?.getContext("2d"),
       mask: el.dataset.mask,
       key: `cut${i}`,
       ...pageBox(el),
     })),
+    cards: $$(".card, .cat li, .ord li", app).map((el, i) => ({ key: `card${i}`, ...pageBox(el) })),
     // k, id and s are what Chain.build() reads: the word, its number, the side the chain starts on
     headings: $$(".gl", app).map((el, i) => ({
       k: el.dataset.g,
@@ -89,14 +88,13 @@ export function enterPage(fromPhoto) {
     chain.head = scrollY ? chain.target(scrollY, scene.maxY) : 0;
     chain.v = 0;
   }
-  const star = fromPhoto && $(".star", app);
+  const star = fromPhoto && $(".stage-lit .star", app);
   if (!star || scene.calm) return;
   // the piece you tapped travels to its place on its own page
   const to = star.getBoundingClientRect();
-  const { box } = fromPhoto;
-  const x = box.x + box.w / 2 - to.left - to.width / 2;
-  const y = box.y + box.h / 2 - to.top - to.height / 2;
-  const size = Math.min(1, (box.w * 0.7) / to.width);
+  const x = fromPhoto.x - to.left - to.width / 2;
+  const y = fromPhoto.y - to.top - to.height / 2;
+  const size = Math.min(1, fromPhoto.w / to.width);
   star.animate([{ transform: `translate(${x}px,${y}px) scale(${size})` }, { transform: "none" }], {
     duration: 700,
     easing: "cubic-bezier(0.3, 0.1, 0.1, 1)",
@@ -175,12 +173,10 @@ function moveCuts(time, y, height, age, hidesChain) {
       hidesChain.push({ key: piece.key, tex: piece.mask, x: piece.x, y: piece.y + rise, w: piece.w, h: piece.h });
       continue;
     }
-    const { film } = piece;
     const swing = calm
       ? 0
-      : clamp((chain?.sway || 0) * (film ? 2.6 : 1.2), -3, 3) + Math.sin(time * 0.9 + piece.y) * (film ? 0.45 : 0.3);
-    piece.image.style.transform = `translate3d(${film ? 0 : (offset * -3).toFixed(2)}%,${(offset * (film ? 5 : -5)).toFixed(2)}%,0) rotate(${swing.toFixed(3)}deg) scale(${(1 + 0.1 * (1 - shown)).toFixed(3)})`;
-    if (film) drawFilm(piece, clamp(0.5 - offset * 0.62 + (calm ? 0 : Math.sin(time * 0.55 + piece.y) * 0.05)));
+      : clamp((chain?.sway || 0) * 1.2, -3, 3) + Math.sin(time * 0.9 + piece.y) * 0.3;
+    piece.image.style.transform = `translate3d(${(offset * -3).toFixed(2)}%,${(offset * -5).toFixed(2)}%,0) rotate(${swing.toFixed(3)}deg) scale(${(1 + 0.1 * (1 - shown)).toFixed(3)})`;
   }
 }
 
@@ -225,6 +221,9 @@ export function tick(time, dt) {
   for (const word of items.headings)
     if (word.y < y + height * 1.4 && word.y + word.h > y - height * 0.4)
       hidesChain.push({ key: word.key, k: word.k, x: word.x, y: word.y, w: word.w });
+  // the chain passes behind the cards
+  for (const card of items.cards)
+    if (card.y < y + height * 1.4 && card.y + card.h > y - height * 0.4) hidesChain.push(card);
   moveStage(y, height, hidesChain);
   moveSheet(dt);
   if (!chain?.pts) return;
