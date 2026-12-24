@@ -27,7 +27,7 @@ function loadPhoto(code) {
 
 /** Where the piece takes off: over its photo when that is on screen, else above the button. */
 function takeOff(button) {
-  const photo = $(".fig", button.closest(".card") || $(".item") || document.body);
+  const photo = $(".fig", button.closest(".card, .ft") || $(".item") || document.body);
   const box = photo?.getBoundingClientRect();
   const seen = box && box.bottom > 160 && box.top < innerHeight - 160 && box.right > 0 && box.left < innerWidth;
   const from = seen ? box : button.getBoundingClientRect();
@@ -137,7 +137,7 @@ async function add({ button, photo, empty }) {
   bag.classList.add("caught");
   setTimeout(() => bag.classList.remove("caught"), 900);
   if (!button.isConnected) return;
-  if (button.closest(".card")) {
+  if (button.closest(".card, .ft")) {
     // in the shop she goes on looking: the button says it is done
     const words = button.innerHTML;
     button.innerHTML = `<span>في الحقيبة</span>${icons.check}`;

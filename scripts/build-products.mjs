@@ -301,10 +301,15 @@ for (const code of codes) {
     const { width, height } = await sharp(join(PIECES, code, "cut.webp")).metadata();
     copyFileSync(join(PIECES, code, "cut.webp"), join(outDir, "cut.webp"));
     const box = await visibleBox(join(PIECES, code, "cut.webp"));
+    await sharp(join(PIECES, code, "cut.webp"))
+      .resize({ width: 480 })
+      .webp({ quality: 84 })
+      .toFile(join(outDir, "cut-480.webp"));
     const hasMask = isFile(join(PIECES, code, "cut-mask.png"));
     if (hasMask) copyFileSync(join(PIECES, code, "cut-mask.png"), join(outDir, "cut-mask.png"));
     cut = {
       src: `generated/products/${safeCode}/cut.webp`,
+      srcSm: `generated/products/${safeCode}/cut-480.webp`,
       w: width,
       h: height,
       mask: hasMask ? `generated/products/${safeCode}/cut-mask.png` : null,

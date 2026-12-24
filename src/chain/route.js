@@ -1,8 +1,8 @@
 // Turns the page into the list of points the chain follows, in page pixels.
 import { HEADING_PATHS } from "./headingPaths.js";
-import { $, $$, isWide } from "../utils.js";
+import { $$, isWide } from "../utils.js";
 
-/** One row of the shop grid: from one edge to the other, behind each piece. */
+/** One row of the shop grid: from one edge to the other, behind the cards. */
 function rowPoints(row, fromRight, isLast, width) {
   const wide = isWide();
   const left = wide ? width * 0.025 : 1;
@@ -14,21 +14,21 @@ function rowPoints(row, fromRight, isLast, width) {
   const behind = (box, at) => [box.x + box.w * 0.5, box.y + box.h * at, -1];
   if (!fromRight)
     return [
-      [left, top + first.h * 0.12, 0],
+      [left, top + first.h * 0.12, -1],
       behind(last, 0.4),
-      [gap, top + first.h * 0.75, 0],
+      [gap, top + first.h * 0.75, -1],
       behind(first, 0.8),
-      [right, first.y + first.h + 40, 0],
+      [right, top + first.h + 6, -1],
     ];
-  // after the last row the chain turns below the prices, not across them
-  const drop = isLast ? (wide ? 225 : 205) : 30;
+  // after the last row the chain turns below the cards
+  const drop = isLast ? 60 : 6;
   return [
-    [right, top + first.h * 0.1, 0],
+    [right, top + first.h * 0.1, -1],
     behind(first, 0.45),
-    [gap, top + first.h * 0.72, 0],
+    [gap, top + first.h * 0.72, -1],
     behind(last, 0.66),
-    [left, last.y + last.h * 0.96, 0],
-    [left, last.y + last.h + drop, 0],
+    [left, last.y + last.h * 0.96, -1],
+    [left, last.y + last.h + drop, -1],
   ];
 }
 
@@ -42,10 +42,7 @@ export function chainRoute(root, headings, box, width, unit) {
       for (const [x, y] of HEADING_PATHS[h.k])
         points.push({ x: h.x + x * h.w, y: h.y + y * h.h, z: 0, k: 0.14, g: h.id });
     } else if ("weave" in el.dataset) {
-      const cells = $$("a", el)
-        .map((a) => $(".fig", a))
-        .filter(Boolean)
-        .map(box);
+      const cells = $$(".card", el).map(box);
       const perRow = isWide() ? 3 : 2;
       const rows = [];
       for (let i = 0; i < cells.length; i += perRow) rows.push(cells.slice(i, i + perRow));

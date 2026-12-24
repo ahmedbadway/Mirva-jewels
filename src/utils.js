@@ -11,6 +11,9 @@ export const easeInOut = (x) => {
 export const arabicNumber = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 export const priceText = (n) => `${arabicNumber(n)} جنيه`;
 
+/** A price to read from afar: the number large, the word small. */
+export const bigPrice = (n) => `<b>${arabicNumber(n)}</b> جنيه`;
+
 export const isWide = () => innerWidth >= 760;
 
 /** Texts come from files the owner edits by hand: they go into HTML escaped. */
