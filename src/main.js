@@ -1,10 +1,13 @@
 import "./styles.css";
 import "./shell.js"; // first: the modules below read its elements as they load
 import Lenis from "lenis";
+import { setupAdding, watchBuyButton } from "./addToBag.js";
 import { openBag, setupBag, sheet } from "./bag.js";
+import { asset, products } from "./data/Catalog.js";
 import { TEXTS } from "./data/Texts.js";
+import { fill, FILL_MS } from "./fill.js";
 import { closeMenu, markPage, setupMenu } from "./menu.js";
-import { currentRoute, isInternal, moveOldLinks } from "./router.js";
+import { currentRoute, isInternal, moveOldLinks, routeOf } from "./router.js";
 import { enterPage, keepHeader, measure, scene, tick } from "./scene.js";
 import { $, $$ } from "./utils.js";
 import { giftCards, views } from "./views.js";
@@ -51,6 +54,7 @@ function render({ restore = false, fromPhoto = null } = {}) {
   lenis?.resize();
   lenis?.scrollTo(y, { immediate: true, force: true });
   enterPage(fromPhoto);
+  watchBuyButton();
 }
 
 function rememberScroll() {
@@ -68,11 +72,46 @@ function tappedPhoto(link) {
   return { src: image.currentSrc || image.src, box: { x: left, y: top, w: width } };
 }
 
-document.addEventListener("click", (event) => {
+/** The first photos of the page a link opens. */
+function firstPhotos(link) {
+  const url = new URL(link.href);
+  const { page, piece, category } = routeOf(url);
+  if (page === "shop") return (category?.items || products).slice(0, 4).map((p) => p.photos[0]);
+  return piece ? piece.photos.slice(0, 1) : [];
+}
+
+const LOADING = { least: FILL_MS, most: 1600 };
+let loading = null;
+
+/** A pressed button fills with gold while the next page's photos arrive, then the page opens. */
+async function fillButton(button, link) {
+  const empty = fill(button);
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const photos = firstPhotos(link)
+    .filter(Boolean)
+    .map((shot) => {
+      const image = new Image();
+      image.src = asset(shot.srcSm);
+      return image.decode().catch(() => {});
+    });
+  await Promise.all([wait(LOADING.least), Promise.race([Promise.all(photos), wait(LOADING.most)])]);
+  empty();
+}
+
+document.addEventListener("click", async (event) => {
   const link = event.target.closest("a[href]");
   if (!link || !isInternal(link)) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  if (loading) return;
+  const button = link.matches(".b2") ? link : $(".b2", link);
+  if (button && app.contains(button) && !scene.calm) {
+    const mine = (loading = {});
+    await fillButton(button, link);
+    // the visitor went back or elsewhere while it was filling
+    if (loading !== mine) return;
+    loading = null;
+  }
   const fromPhoto = tappedPhoto(link);
   rememberScroll();
   openBag(false);
@@ -89,6 +128,7 @@ document.addEventListener("click", (event) => {
 
 history.scrollRestoration = "manual";
 addEventListener("popstate", () => {
+  loading = null;
   rememberScroll();
   openBag(false);
   closeMenu();
@@ -150,6 +190,7 @@ document.addEventListener("pointerdown", (event) => {
 // ---------- start ----------
 
 setupBag();
+setupAdding();
 setupMenu();
 moveOldLinks();
 // Nothing may hold this back: a stalled font or a phone without WebGL still gets the whole page.

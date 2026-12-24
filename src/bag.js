@@ -53,6 +53,8 @@ function change(code, by) {
   drawBag();
 }
 
+export const addPiece = (code) => change(code, 1);
+
 export function openBag(open) {
   if (!!sheet.target === open) return;
   sheet.target = open ? 1 : 0;
@@ -70,11 +72,6 @@ export function setupBag() {
   document.addEventListener("click", ({ target }) => {
     if (target.closest("[data-bag]")) openBag(true);
     if (target.closest("[data-close]")) openBag(false);
-    const add = target.closest("[data-add]");
-    if (add) {
-      change(add.dataset.add, 1);
-      openBag(true);
-    }
     const step = target.closest("[data-count]");
     if (step) {
       const { count, by } = step.dataset;
