@@ -1558,26 +1558,28 @@ header.on .hb.caught {
 .paper u {
   position: absolute;
   inset: 0;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
   background: #f8efdd;
 }
 .paper b {
-  background:
-    var(--photo) 50% var(--at, 50%) / auto calc(var(--h) * 2.7) no-repeat,
-    linear-gradient(#fffaf0, #efe2c8);
+  overflow: hidden;
+  background: linear-gradient(#fffaf0, #efe2c8);
 }
-.paper .top b {
-  background-position: 50% calc(var(--h) * 0.15);
+/* one photo across the three parts of the sheet */
+.paper img {
+  position: absolute;
+  inset: calc(var(--h) * 0.15) 0 auto;
+  height: calc(var(--h) * 2.7);
+  object-fit: contain;
 }
-.paper .mid b {
-  background-position: 50% calc(var(--h) * -0.85);
+.paper .mid img {
+  top: calc(var(--h) * -0.85);
 }
-.paper .low b {
-  background-position: 50% calc(var(--h) * -1.85);
+.paper .low img {
+  top: calc(var(--h) * -1.85);
 }
 .paper u {
-  transform: rotateX(180deg);
+  transform: rotateX(180deg) translateZ(1px);
+  opacity: 0;
   background: linear-gradient(#fdf5e4, #dcc89e);
 }
 /* the quiet ones: contact links, the bag, the filters */
