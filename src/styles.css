@@ -26,8 +26,15 @@
   --gold: #e6bc6a;
   --iv: #f6eee1;
   --bk: #000;
-  --gold2: #f3d592;
-  --on-gold: #1b1206;
+  /* the buttons: Ahmed's deep teal, #014045, with a lighter edge so it stands out on black */
+  --btn: #014045;
+  --btn-lit: #0b6a71;
+  --btn-edge: #4fb0b3;
+  --btn-pale: #cdf1f0;
+  --btn-dark: #01191b;
+  --btn-glow: rgb(20 130 138/0.6);
+  --on-btn: #fbf5ea;
+  --btn-fill: linear-gradient(var(--btn-lit), var(--btn) 72%);
   --line: rgb(236 206 150/0.2);
   --m: 22px;
   --e: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1027,8 +1034,8 @@ header.on .hb {
   min-width: 21px;
   height: 21px;
   border-radius: 99px;
-  background: var(--gold);
-  color: #1b1206;
+  background: var(--btn-lit);
+  color: var(--on-btn);
   font-size: 13px;
   display: grid;
   place-items: center;
@@ -1048,7 +1055,7 @@ header.on .hb {
   height: var(--d);
   margin: calc(var(--d) / -2);
   border-radius: 50%;
-  background: rgb(214 158 58/0.5);
+  background: rgb(140 222 222/0.4);
   animation: rp 0.65s ease-out forwards;
   pointer-events: none;
 }
@@ -1063,7 +1070,7 @@ header.on .hb {
 }
 @media (hover: hover) {
   .chips > *:hover {
-    border-color: var(--gold);
+    border-color: var(--btn-edge);
     transform: translateY(-2px);
   }
   .grid a:hover .pn,
@@ -1266,16 +1273,16 @@ header.on .hb {
 .dar .cut {
   z-index: 6;
 }
-/* black and gold. The buttons are black glass with a ring of liquid gold turning around the edge */
+/* the buttons: black glass with a ring of liquid teal turning around the edge. Gold is left to the pieces */
 .b2,
 .btn {
   isolation: isolate;
   min-height: 52px;
   border: 0;
-  color: #ffe9bd;
-  background: #5b3d12;
+  color: var(--ink);
+  background: var(--btn);
   font-weight: 500;
-  box-shadow: 0 12px 30px -12px rgb(230 188 106/0.45);
+  box-shadow: 0 12px 30px -12px var(--btn-glow);
 }
 .b2.fill,
 .btn {
@@ -1294,17 +1301,17 @@ header.on .hb {
   aspect-ratio: 1;
   margin: -52% 0 0 -52%;
   background: conic-gradient(
-    #5b3d12,
-    #fff3cf 8%,
-    #c98f35 16%,
-    #4a300c 27%,
-    #f7d78f 38%,
-    #8a5d1c 50%,
-    #fff6da 58%,
-    #b98031 67%,
-    #3d270a 78%,
-    #efc877 90%,
-    #5b3d12
+    var(--btn-dark),
+    var(--btn-pale) 8%,
+    var(--btn-edge) 16%,
+    var(--btn-dark) 27%,
+    var(--btn-edge) 38%,
+    var(--btn-lit) 50%,
+    var(--btn-pale) 58%,
+    var(--btn-lit) 67%,
+    var(--btn-dark) 78%,
+    var(--btn-edge) 90%,
+    var(--btn-dark)
   );
   animation: turn 5s linear infinite;
 }
@@ -1315,7 +1322,7 @@ header.on .hb {
   z-index: -1;
   inset: 2px;
   border-radius: 99px;
-  background: linear-gradient(#262019, #000 75%);
+  background: linear-gradient(#181818, #000 75%);
   transition: background 0.3s;
 }
 @keyframes turn {
@@ -1356,16 +1363,16 @@ header.on .hb {
   .b2:hover,
   .btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 36px -10px rgb(230 188 106/0.7);
+    box-shadow: 0 16px 36px -10px var(--btn-glow);
   }
   .b2:hover::after,
   .btn:hover::after {
-    background: linear-gradient(#4a3818, #120c04 80%);
+    background: linear-gradient(var(--btn-lit), var(--btn-dark) 85%);
   }
   .hb:hover,
   .b3:hover {
-    color: var(--gold2);
-    border-color: var(--gold);
+    color: var(--btn-pale);
+    border-color: var(--btn-edge);
   }
 }
 /* no pointer to hover with: the arrow goes round by itself now and then */
@@ -1397,7 +1404,7 @@ header.on .hb {
     transform: none;
   }
 }
-/* pressed: gold fills the button from the right, then the page opens */
+/* pressed: teal fills the button from the right, then the page opens */
 .fill-up {
   position: absolute;
   inset: 0;
@@ -1407,8 +1414,8 @@ header.on .hb {
   justify-content: center;
   gap: inherit;
   border-radius: 99px;
-  background: linear-gradient(#f9e3ae, #d9a94f);
-  color: var(--on-gold);
+  background: var(--btn-fill);
+  color: var(--on-btn);
   animation: fill-up 0.6s cubic-bezier(0.5, 0.1, 0.2, 1) both;
 }
 .fill-up > span {
@@ -1426,22 +1433,22 @@ header.on .hb {
   width: 21px;
   height: 21px;
   flex: none;
-  border: 2px solid rgb(27 18 6/0.25);
-  border-top-color: var(--on-gold);
+  border: 2px solid rgb(251 245 234/0.25);
+  border-top-color: var(--on-btn);
   border-radius: 50%;
   animation: turn 0.7s linear infinite;
 }
 .loading::before {
   animation-duration: 1s;
 }
-/* buying: the only button that is gold all over */
+/* buying: the only button that is teal all over */
 .btn {
-  background: linear-gradient(#fbe7b6, #e2b559 55%, #c8953a);
-  color: var(--on-gold);
+  background: var(--btn-fill);
+  color: var(--on-btn);
   font-weight: 700;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255/0.6),
-    0 14px 34px -12px rgb(230 188 106/0.65);
+    inset 0 0 0 1.4px var(--btn-edge),
+    0 14px 36px -10px var(--btn-glow);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -1455,7 +1462,7 @@ header.on .hb {
   z-index: 0;
   width: 40%;
   border-radius: 0;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255/0.7), transparent);
+  background: linear-gradient(100deg, transparent, rgb(200 245 245/0.4), transparent);
   transform: translateX(-180%) skewX(-14deg);
   animation: glint 4.2s var(--e) infinite;
 }
@@ -1469,12 +1476,13 @@ header.on .hb {
   }
 }
 .btn .fill-up {
-  background: linear-gradient(#3b2b10, #0c0803);
-  color: var(--gold2);
+  background: var(--btn-dark);
+  box-shadow: inset 0 0 0 1.4px var(--btn-edge);
+  color: var(--btn-pale);
 }
 .btn .spin-ring {
-  border-color: rgb(243 213 146/0.25);
-  border-top-color: var(--gold2);
+  border-color: rgb(255 255 255/0.25);
+  border-top-color: var(--btn-pale);
 }
 .info .act .btn {
   min-height: 66px;
@@ -1514,71 +1522,29 @@ header.on .hb {
 }
 .hb.caught,
 header.on .hb.caught {
-  background: linear-gradient(#f3d592, #d9a94f);
-  color: var(--on-gold);
+  background: var(--btn-fill);
+  color: var(--on-btn);
 }
-/* the sheet of paper that folds and flies to the bag */
-.paper {
-  --w: 176px;
-  --h: 74px;
+/* the piece on its way to the bag, and the sparks behind it */
+.flyer,
+.spark {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 30;
-  width: 0;
-  height: 0;
   pointer-events: none;
 }
-.paper-in {
-  position: absolute;
-  left: calc(var(--w) / -2);
-  top: calc(var(--h) * -1.5);
-  width: var(--w);
-  height: calc(var(--h) * 3);
-  transform-style: preserve-3d;
-}
-.paper-y {
-  perspective: 900px;
-}
-.paper i {
-  position: absolute;
-  inset: var(--h) 0 auto;
-  height: var(--h);
-  transform-style: preserve-3d;
-}
-.paper .part-top {
-  top: 0;
-  transform-origin: 50% 100%;
-}
-.paper .part-low {
-  top: calc(var(--h) * 2);
-  transform-origin: 50% 0;
-}
-.paper b,
-.paper u {
-  position: absolute;
-  inset: 0;
-  background: #f8efdd;
-}
-.paper b {
-  overflow: hidden;
-  background: linear-gradient(#fffaf0, #efe2c8);
-}
-/* one photo across the three parts of the sheet */
-.paper img {
-  position: absolute;
-  inset: calc(var(--h) * 0.15) 0 auto;
-  height: calc(var(--h) * 2.7);
+.flyer img {
+  height: 100%;
   object-fit: contain;
 }
-.paper .part-mid img {
-  top: calc(var(--h) * -0.85);
-}
-.paper .part-low img {
-  top: calc(var(--h) * -1.85);
-}
-.paper u {
-  transform: rotateX(180deg) translateZ(1px);
-  opacity: 0;
-  background: linear-gradient(#fdf5e4, #dcc89e);
+.spark {
+  z-index: 29;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: radial-gradient(#fff6d8, #f0c25e 45%, transparent 72%);
 }
 /* the quiet ones: contact links, the bag, the filters */
 .fl .b2 {
@@ -1588,26 +1554,26 @@ header.on .hb.caught {
 .hb,
 header.on .hb {
   background: rgb(255 240 210/0.06);
-  border: 1.2px solid rgb(230 188 106/0.55);
-  color: #ffe9bd;
+  border: 1.2px solid var(--btn-edge);
+  color: var(--ink);
 }
 .chips > * {
-  border-color: rgb(230 188 106/0.5);
+  border-color: var(--btn-edge);
 }
 .chips [aria-pressed="true"],
 .chips [aria-current] {
-  background: linear-gradient(#f3d592, #d9a94f);
-  border-color: var(--gold);
-  color: var(--on-gold);
+  background: var(--btn-fill);
+  border-color: var(--btn-edge);
+  color: var(--on-btn);
   font-weight: 500;
 }
 .grid .pr .ar,
 .rs .pr .ar {
   width: 34px;
   height: 34px;
-  border: 1.2px solid rgb(230 188 106/0.65);
+  border: 1.2px solid var(--btn-edge);
   border-radius: 50%;
-  color: var(--gold2);
+  color: var(--btn-pale);
 }
 .grid .pr .ar .ic,
 .rs .pr .ar .ic {
@@ -1809,8 +1775,8 @@ header .links {
   transition: transform 0.35s var(--e);
 }
 html:has(#menu[open]) .menu-open {
-  background: linear-gradient(#f3d592, #d9a94f);
-  color: var(--on-gold);
+  background: var(--btn-fill);
+  color: var(--on-btn);
 }
 html:has(#menu[open]) .menu-open path:first-child {
   transform: translateY(3px) rotate(45deg);
@@ -1844,8 +1810,8 @@ html:has(#menu[open]) .menu-open path:last-child {
   }
   header .links [aria-current],
   header .links [aria-current]:hover {
-    background: linear-gradient(#f3d592, #d9a94f);
-    color: var(--on-gold);
+    background: var(--btn-fill);
+    color: var(--on-btn);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -83,7 +83,7 @@ function firstPhotos(link) {
 const LOADING = { least: FILL_MS, most: 1600 };
 let loading = null;
 
-/** A pressed button fills with gold while the next page's photos arrive, then the page opens. */
+/** A pressed button fills while the next page's photos arrive, then the page opens. */
 async function fillButton(button, link) {
   const empty = fill(button);
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -152,7 +152,7 @@ document.addEventListener("click", ({ target }) => {
   }
 });
 
-// a gold ripple where the finger presses
+// a ripple where the finger presses
 document.addEventListener(
   "pointerdown",
   (event) => {

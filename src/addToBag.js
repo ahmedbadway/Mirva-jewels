@@ -1,20 +1,21 @@
 /*
- * Putting a piece in the bag. The button fills with gold, the piece appears on a sheet of paper,
- * the sheet folds like a letter and flies into the bag in the header. One tap is enough;
- * a finger held down until the button is full does the same.
+ * Putting a piece in the bag. The button fills, then the piece itself lifts off its photo and flies
+ * into the bag in the header, leaving a few sparks of gold. One tap is enough; a finger held down
+ * until the button is full does the same.
  */
 import { addPiece, openBag } from "./bag.js";
 import { asset, findPiece } from "./data/Catalog.js";
 import { fill, FILL_MS } from "./fill.js";
 import { icons } from "./icons.js";
 import { keepHeader, scene } from "./scene.js";
-import { $, clamp } from "./utils.js";
+import { $, clamp, easeInOut } from "./utils.js";
 
-const FOLD_MS = 1050;
-const FLY_MS = 780;
+const LIFT_MS = 300;
+const FLY_MS = 860;
+const SPARKS = 22;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The sheet's photo, asked for while the button fills. */
+/** The flying piece's photo, asked for while the button fills. */
 function loadPhoto(code) {
   const piece = findPiece(code);
   const shot = piece?.cut || piece?.photos[0];
@@ -24,85 +25,95 @@ function loadPhoto(code) {
   return image.decode().catch(() => {});
 }
 
-/** Where the sheet appears: over the piece's photo when it is on screen, else above the button. */
-function startPoint(button) {
+/** Where the piece takes off: over its photo when that is on screen, else above the button. */
+function takeOff(button) {
   const photo = $(".fig", button.closest(".card") || $(".gal") || document.body);
   const box = photo?.getBoundingClientRect();
   const seen = box && box.bottom > 160 && box.top < innerHeight - 160 && box.right > 0 && box.left < innerWidth;
   const from = seen ? box : button.getBoundingClientRect();
+  const w = seen ? Math.min(box.width * 0.55, 260) : 170;
   return {
-    x: clamp(from.left + from.width / 2, 110, innerWidth - 110),
-    y: clamp(from.top + from.height / 2 - (seen ? 0 : 170), 190, innerHeight - 160),
+    x: clamp(from.left + from.width / 2, w / 2, innerWidth - w / 2),
+    y: seen ? clamp(from.top + from.height / 2, 150, innerHeight - 110) : from.top - 130,
+    w,
+    photo: seen ? photo : null,
   };
 }
 
-function drawSheet(piece) {
-  const shot = piece.cut || piece.photos[0];
-  const sheet = document.createElement("div");
-  sheet.className = "paper";
-  sheet.setAttribute("aria-hidden", "true");
-  const image = shot ? `<img src="${asset(shot.src)}" alt="" decoding="sync">` : "";
-  sheet.innerHTML = `<div class="paper-y"><div class="paper-in">${["part-mid", "part-low", "part-top"]
-    .map((part) => `<i class="${part}"><b>${image}</b><u></u></i>`)
-    .join("")}</div></div>`;
-  return sheet;
+/** The arc from one point to another, as evenly spaced steps: { x, y, e }, e going from 0 to 1. */
+function arc(from, to, steps) {
+  const top = Math.min(from.y, to.y) - 50;
+  const bend = { x: from.x + (to.x - from.x) * 0.6, y: Math.max(top, -10) };
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const e = easeInOut(i / steps);
+    const at = (key) => (1 - e) ** 2 * from[key] + 2 * (1 - e) * e * bend[key] + e ** 2 * to[key];
+    return { x: at("x"), y: at("y"), e };
+  });
+}
+
+function flying(className) {
+  const el = document.createElement("div");
+  el.className = className;
+  el.setAttribute("aria-hidden", "true");
+  document.body.append(el);
+  return el;
+}
+
+function leaveSparks(path) {
+  path.forEach(({ x, y }, i) => {
+    if (i < 3) return;
+    setTimeout(
+      () => {
+        const spark = flying("spark");
+        const side = ((i * 37) % 26) - 13;
+        const size = 0.5 + ((i * 53) % 10) / 11;
+        spark.animate(
+          [
+            { transform: `translate(${x}px,${y}px) scale(${size})`, opacity: 1 },
+            { transform: `translate(${x + side}px,${y + 16 + ((i * 29) % 28)}px) scale(0)`, opacity: 0 },
+          ],
+          { duration: 760, easing: "ease-out", fill: "both" },
+        );
+        setTimeout(() => spark.remove(), 780);
+      },
+      (FLY_MS * i) / path.length,
+    );
+  });
 }
 
 async function flyToBag(piece, button) {
-  const from = startPoint(button);
-  const sheet = drawSheet(piece);
-  sheet.style.left = `${from.x}px`;
-  sheet.style.top = `${from.y}px`;
-  document.body.append(sheet);
-  const inner = $(".paper-in", sheet);
-  const ease = "cubic-bezier(0.5, 0, 0.2, 1)";
-  const play = (el, frames, duration, options) => el.animate(frames, { duration, easing: ease, fill: "both", ...options });
-  play(
-    inner,
+  const shot = piece.cut || piece.photos[0];
+  if (!shot) return;
+  const { x, y, w, photo } = takeOff(button);
+  const h = Math.min((w * shot.h) / shot.w, 420);
+  const el = flying("flyer");
+  el.style.cssText = `width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px`;
+  el.innerHTML = `<img src="${asset(shot.src)}" alt="" decoding="sync">`;
+  const lifted = { x, y: y - 16 };
+  photo?.animate([{ opacity: 1 }, { opacity: 0.2, offset: 0.2 }, { opacity: 0.2, offset: 0.75 }, { opacity: 1 }], 1600);
+  el.animate(
     [
-      { opacity: 0, transform: "scale(0.7) rotateX(24deg)" },
-      { opacity: 1, transform: "scale(1) rotateX(0deg)", offset: 0.3 },
-      { opacity: 1, transform: "scale(0.92) rotateX(14deg) rotateZ(-5deg)" },
+      { transform: `translate(${x}px,${y}px) scale(0.94)`, opacity: 0 },
+      { transform: `translate(${lifted.x}px,${lifted.y}px) scale(1.06) rotate(-3deg)`, opacity: 1 },
     ],
-    FOLD_MS,
+    { duration: LIFT_MS, easing: "ease-out", fill: "both" },
   );
-  play($(".part-low", sheet), [{ transform: "rotateX(0deg)" }, { transform: "rotateX(176deg)" }], 420, { delay: 420 });
-  play($(".part-top", sheet), [{ transform: "rotateX(0deg)" }, { transform: "rotateX(-178deg)" }], 420, { delay: 630 });
-  // halfway through its fold each part turns from the photo to the plain back of the paper
-  for (const [part, delay] of [
-    [".part-low", 420],
-    [".part-top", 630],
-  ]) {
-    play($(`${part} u`, sheet), [{ opacity: 0 }, { opacity: 1 }], 1, { delay: delay + 205 });
-    play($(`${part} b`, sheet), [{ opacity: 1 }, { opacity: 0 }], 1, { delay: delay + 205 });
-  }
-  await wait(FOLD_MS);
+  await wait(LIFT_MS);
   const bag = $("[data-bag]").getBoundingClientRect();
-  const dx = bag.left + bag.width / 2 - from.x;
-  const dy = bag.top + bag.height / 2 - from.y;
-  // sideways and upwards move on different curves, which bends the flight into an arc
-  play(sheet, [{ transform: "none" }, { transform: `translateX(${dx}px)` }], FLY_MS, { easing: "cubic-bezier(0.45, 0, 0.75, 0.7)" });
-  play(
-    $(".paper-y", sheet),
-    [
-      { transform: "none" },
-      { transform: `translateY(${dy < -200 ? dy * 0.35 + 34 : -50}px)`, offset: 0.4 },
-      { transform: `translateY(${dy}px)` },
-    ],
-    FLY_MS,
-    { easing: "ease-in-out" },
+  const path = arc(lifted, { x: bag.left + bag.width / 2, y: bag.top + bag.height / 2 }, SPARKS);
+  const turn = bag.left < x ? -24 : 24;
+  // small enough at the end to go into the bag, whatever size it started at
+  const last = 30 / Math.max(w, h);
+  el.animate(
+    path.map((p) => ({
+      transform: `translate(${p.x}px,${p.y}px) scale(${1.06 + (last - 1.06) * p.e}) rotate(${-3 + turn * p.e}deg)`,
+      opacity: p.e > 0.97 ? 0.4 : 1,
+    })),
+    { duration: FLY_MS, fill: "both" },
   );
-  play(
-    inner,
-    [
-      { transform: "scale(0.92) rotateX(14deg) rotateZ(-5deg)", opacity: 1 },
-      { transform: `scale(0.5) rotateX(-18deg) rotateY(26deg) rotateZ(${dx < 0 ? -20 : 20}deg)`, opacity: 1, offset: 0.55 },
-      { transform: `scale(0.1) rotateZ(${dx < 0 ? -34 : 34}deg)`, opacity: 0.9 },
-    ],
-    FLY_MS,
-  );
+  leaveSparks(path);
   await wait(FLY_MS);
-  sheet.remove();
+  el.remove();
 }
 
 const CATCH = [
