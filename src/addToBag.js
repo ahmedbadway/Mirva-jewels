@@ -112,13 +112,14 @@ const CATCH = [
   { transform: "none" },
 ];
 
-async function add(button, photoReady) {
+async function add({ button, photo, empty }) {
   const piece = findPiece(button.dataset.add);
   const page = location.href;
   if (!piece) return;
-  await Promise.race([photoReady, wait(700)]);
+  await Promise.race([photo, wait(700)]);
   await flyToBag(piece, button);
   addPiece(piece.code);
+  empty();
   const bag = $("[data-bag]");
   bag.animate(CATCH, { duration: 620, easing: "ease-out" });
   bag.classList.add("caught");
@@ -154,7 +155,7 @@ export function setupAdding() {
     if (mine.done) return;
     mine.done = true;
     held = mine.down && !mine.wanted;
-    await add(mine.button, mine.photo).catch(() => {});
+    await add(mine).catch(() => {});
     mine.empty();
     if (press === mine) press = null;
   };

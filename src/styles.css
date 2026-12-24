@@ -274,7 +274,7 @@ h2 {
   font-size: 34px;
 }
 .ft p {
-  max-width: 19em;
+  max-width: 16.4em;
   color: var(--soft);
   margin: 6px 0 10px;
 }
@@ -781,6 +781,7 @@ footer p {
     font-size: clamp(44px, 4.6vw, 72px);
   }
   .ft p {
+    max-width: 19em;
     font-size: 21px;
     margin: 14px 0 18px;
   }
