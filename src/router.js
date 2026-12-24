@@ -31,18 +31,21 @@ export function moveOldLinks() {
   }
 }
 
-export function currentRoute() {
-  const path = `/${decode(location.pathname).slice(BASE.length)}`.replace(/index\.html$/, "").replace(/\/+$/, "");
-  if (path === "") return { page: "home", key: "home", section: location.hash.slice(1) };
+/** The page an address opens. */
+export function routeOf({ pathname, hash }) {
+  const path = `/${decode(pathname).slice(BASE.length)}`.replace(/index\.html$/, "").replace(/\/+$/, "");
+  if (path === "") return { page: "home", key: "home", section: hash.slice(1) };
   if (path === "/about") return { page: "about", key: "about" };
   if (path === "/shop") {
-    const category = categories.find((c) => c.slug === decode(location.hash.slice(1)));
+    const category = categories.find((c) => c.slug === decode(hash.slice(1)));
     return { page: "shop", category, key: `shop:${category?.slug || ""}` };
   }
   const piece = findPiece(path.match(/^\/product\/([^/]+)$/)?.[1]);
   if (piece) return { page: "piece", piece, key: `piece:${piece.code}` };
   return { page: "missing", key: "missing" };
 }
+
+export const currentRoute = () => routeOf(location);
 
 export const isInternal = (link) =>
   link.origin === location.origin &&

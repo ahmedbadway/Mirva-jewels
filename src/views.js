@@ -28,8 +28,12 @@ function photo(shot, { alt = "", eager = false, weave = false, sizes = "(max-wid
   return `<span class="fig" ${weave && shot.mask ? `data-mask="${asset(shot.mask)}"` : ""} style="aspect-ratio:${shot.w}/${shot.h}"><img src="${asset(shot.src)}" srcset="${asset(shot.srcSm)} 640w, ${asset(shot.src)} ${shot.w}w" sizes="${sizes}" alt="${esc(alt)}" width="${shot.w}" height="${shot.h}" ${eager ? "" : 'loading="lazy"'} decoding="async"></span>`;
 }
 
+const buyButton = (piece, text) => `<button class="btn" data-add="${esc(piece.code)}"><span>${text}</span>${icons.bag}</button>`;
+
 const card = (piece, options) =>
-  `<a href="${pieceHref(piece.code)}">${piece.photos[0] ? photo(piece.photos[0], options) : ""}<span class="pn">${esc(piece.name.ar)}</span><span class="pr">${priceOf(piece)}${icons.arrow}</span></a>`;
+  `<div class="card"><a href="${pieceHref(piece.code)}">${piece.photos[0] ? photo(piece.photos[0], options) : ""}<span class="pn">${esc(piece.name.ar)}</span><span class="pr">${priceOf(piece)}${icons.arrow}</span></a>${
+    piece.available ? buyButton(piece, "أضيفي").replace("<button", `<button aria-label="أضيفي ${esc(piece.name.ar)} إلى الحقيبة"`) : ""
+  }</div>`;
 
 /** A piece with no background. film: under the clear film. inside: waypoints that thread the chain through it. */
 function cutout(piece, { film = false, inside = "" } = {}) {
@@ -127,7 +131,7 @@ function house() {
     wide ? waypoint(48, 30) + waypoint(36, 42, -1) : waypoint(5, 28) + waypoint(4, 40, 0, 0.4)
   }<p class="big">${lines("قبل عامين", "بدأنا نختار.")}</p>${wide ? "" : waypoint(6, 48, 0, 0.4) + waypoint(30, 58, -1, 0.4)}${piece ? cutout(piece) : ""}${
     wide ? waypoint(20, 72, -1) + waypoint(46, 84) : waypoint(70, 72, -1, 0.4) + waypoint(93, 80)
-  }<div class="p2"><p>${lines("نختار القليل، ونختاره بعناية.")}</p>${button(aboutHref, "عن الدار")}</div>${
+  }<div class="p2"><p>${lines("نختار القليل، ونختاره بعناية.")}</p>${button(aboutHref, "حكايتنا")}</div>${
     wide ? waypoint(70, 97) : waypoint(94, 100)
   }</section>`;
 }
@@ -204,7 +208,7 @@ function about() {
     wide ? waypoint(48, 42) + waypoint(36, 56, -1) : waypoint(5, 36) + waypoint(4, 46, 0, 0.4)
   }<p class="big">${lines("قبل عامين", "بدأنا نختار.")}</p>${wide ? "" : waypoint(6, 54, 0, 0.4) + waypoint(30, 68, -1, 0.4)}${piece ? cutout(piece) : ""}${
     wide ? waypoint(24, 84, -1) + waypoint(50, 99) : waypoint(70, 86, -1, 0.4) + waypoint(93, 99)
-  }</section>${STORY.map((part, i) => chapter(part, i, pieces[i])).join("")}<section class="more">${waypoint(96, 30)}<p class="big">${lines("والباقي", "تحكيه القطع.")}</p><div class="row">${button(shopHref(), "كل القطع", { className: "fill" })}${button(whatsappHref(), "كلمينا", { icon: "whatsapp" })}</div>${waypoint(92, 99)}</section>${footer()}`;
+  }</section>${STORY.map((part, i) => chapter(part, i, pieces[i])).join("")}<section class="more">${waypoint(98, 26, 0, 0.3)}${waypoint(98, 66, 0, 0.3)}<p class="big">${lines("والباقي", "تحكيه القطع.")}</p><div class="row">${button(shopHref(), "كل القطع", { className: "fill" })}${button(whatsappHref(), "كلمينا", { icon: "whatsapp" })}</div>${waypoint(98, 99, 0, 0.3)}</section>${footer()}`;
 }
 
 // ---------- shop, one piece, wrong link ----------
@@ -242,19 +246,23 @@ function piecePage({ piece }) {
       : waypoint(97.4, -2, 0, 0.08) + waypoint(97.4, 20, 0, 0.08) + waypoint(97.4, 45, 0, 0.08)
   }<div class="gal" tabindex="0" aria-label="صور القطعة">${gallery.join("")}</div><div class="info"><h1>${lines(esc(piece.name.ar))}</h1><p class="pr">${priceOf(piece)}</p><p>${esc(piece.description.ar)}</p><div class="act">${
     piece.available
-      ? `<button class="btn" data-add="${esc(piece.code)}"><span>أضيفي إلى الحقيبة</span>${icons.bag}</button>`
+      ? buyButton(piece, "أضيفي إلى الحقيبة")
       : ""
   }${button(whatsappHref(askAbout(piece)), "اسألينا عنها", { icon: "whatsapp" })}</div><dl><div><dt>اللون</dt><dd>مطلي بلون الذهب</dd></div><div><dt>التوصيل</dt><dd>كل المحافظات</dd></div><div><dt>الدفع</dt><dd>إنستاباي، بعد التأكيد على واتساب</dd></div></dl></div>${
     wide
       ? waypoint(97, 88, 0, 0.3) + waypoint(84, 99)
       : waypoint(97.4, 70, 0, 0.08) + waypoint(97.4, 88, 0, 0.08) + waypoint(94, 99)
-  }</section><section class="also">${waypoint(60, 8)}${waypoint(95, 16, 0, 0.5)}<h2>قطع قريبة منها</h2><div class="rs">${near.map((p) => card(p)).join("")}</div>${waypoint(97, 96, 0, 0.3)}</section>${footer()}`;
+  }</section>${
+    piece.available && !wide
+      ? `<div class="buybar" inert><span class="pr">${priceText(piece.price)}</span>${buyButton(piece, "أضيفي إلى الحقيبة")}</div>`
+      : ""
+  }<section class="also">${waypoint(60, 8)}${waypoint(95, 16, 0, 0.5)}<h2>قطع قريبة منها</h2><div class="rs">${near.map((p) => card(p)).join("")}</div>${waypoint(97, 96, 0, 0.3)}</section>${footer()}`;
 }
 
 const missing = () =>
   `<section class="missing">${waypoint(104, -2)}<h1>${lines("هذه الصفحة غير موجودة.")}</h1>${button(shopHref(), "كل القطع", { className: "fill" })}${waypoint(96, 60)}${waypoint(90, 99)}</section>${footer()}`;
 
 export const shell = () =>
-  `<header><button class="hb menu-open" data-menu aria-haspopup="dialog">${icons.menu}<span>القائمة</span></button>${headerLinks()}<a class="lg" href="${homeHref}" aria-label="ميرفا، الرئيسية">${glyphSvg("mirva")}</a><button class="hb" data-bag aria-haspopup="dialog">${icons.bag}<span class="bl">الحقيبة</span><span data-bag-count></span></button></header><main id="app"></main><div id="lay" aria-hidden="true"><canvas></canvas></div><img id="flip" alt=""><div id="sheet" role="dialog" aria-modal="true" aria-label="الحقيبة"><div class="sheet-back" data-close></div><div class="sheet-panel"></div></div>${menuDialog()}`;
+  `<header><button class="hb menu-open" data-menu aria-haspopup="dialog">${icons.menu}<span>القائمة</span></button>${headerLinks()}<a class="lg" href="${homeHref}" aria-label="ميرفا، الرئيسية">${glyphSvg("mirva")}</a><button class="hb" data-bag aria-haspopup="dialog">${icons.bag}<span class="bl">الحقيبة</span><span data-bag-count aria-live="polite"></span></button></header><main id="app"></main><div id="lay" aria-hidden="true"><canvas></canvas></div><img id="flip" alt=""><div id="sheet" role="dialog" aria-modal="true" aria-label="الحقيبة"><div class="sheet-back" data-close></div><div class="sheet-panel"></div></div>${menuDialog()}`;
 
 export const views = { home, about, shop, piece: piecePage, missing };

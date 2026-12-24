@@ -21,12 +21,13 @@ function rowPoints(row, fromRight, isLast, width) {
       [right, first.y + first.h + 40, 0],
     ];
   // after the last row the chain turns below the prices, not across them
-  const drop = isLast ? (wide ? 150 : 135) : 30;
+  const drop = isLast ? (wide ? 225 : 205) : 30;
   return [
     [right, top + first.h * 0.1, 0],
     behind(first, 0.45),
     [gap, top + first.h * 0.72, 0],
-    behind(last, 0.7),
+    behind(last, 0.66),
+    [left, last.y + last.h * 0.96, 0],
     [left, last.y + last.h + drop, 0],
   ];
 }
