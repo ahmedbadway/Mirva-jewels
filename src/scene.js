@@ -9,7 +9,6 @@ import { $, $$, clamp, easeInOut, easeOut } from "./utils.js";
 
 const app = $("#app");
 const header = $("header");
-const flipImage = $("#flip");
 const sheetEl = $("#sheet");
 
 export const scene = {
@@ -27,7 +26,6 @@ let lastY = 0;
 let velocity = 0;
 let headerY = 0;
 let headerUp = true;
-let flip = null;
 let sheetOpen = 0;
 
 const pageBox = (el) => {
@@ -91,16 +89,18 @@ export function enterPage(fromPhoto) {
     chain.head = scrollY ? chain.target(scrollY, scene.maxY) : 0;
     chain.v = 0;
   }
-  if (flip) flip.el.style.visibility = "";
-  flip = null;
-  flipImage.style.display = "none";
-  const el = fromPhoto && $(".gal .fig", app);
-  if (!el || scene.calm) return;
-  const to = el.getBoundingClientRect();
-  flipImage.src = fromPhoto.src;
-  flipImage.style.cssText = `display:block;width:${to.width}px;height:${to.height}px`;
-  flip = { el, from: fromPhoto.box, to: { x: to.left, y: to.top, w: to.width }, start: scene.now };
-  el.style.visibility = "hidden";
+  const star = fromPhoto && $(".star", app);
+  if (!star || scene.calm) return;
+  // the piece you tapped travels to its place on its own page
+  const to = star.getBoundingClientRect();
+  const { box } = fromPhoto;
+  const x = box.x + box.w / 2 - to.left - to.width / 2;
+  const y = box.y + box.h / 2 - to.top - to.height / 2;
+  const size = Math.min(1, (box.w * 0.7) / to.width);
+  star.animate([{ transform: `translate(${x}px,${y}px) scale(${size})` }, { transform: "none" }], {
+    duration: 700,
+    easing: "cubic-bezier(0.3, 0.1, 0.1, 1)",
+  });
 }
 
 let headerStays = 0;
@@ -155,7 +155,7 @@ function movePhotos(y, height, age, hidesChain) {
       photo.el.style.clipPath = shown < 1 ? `inset(${crop * 0.7}% ${crop}%)` : "";
       photo.image.style.transform = shown < 1 ? `scale(${1 + 0.22 * (1 - shown)})` : "";
     }
-    if (photo.mask && !flip)
+    if (photo.mask)
       hidesChain.push({ key: photo.key, tex: photo.mask, x: photo.x, y: photo.y, w: photo.w, h: photo.h });
   }
 }
@@ -201,26 +201,6 @@ function moveStage(y, height, hidesChain) {
   });
 }
 
-/** The photo you tapped travels to its place on the piece's page. */
-function moveFlip(time) {
-  if (!flip) return;
-  const p = clamp((time - flip.start) / 0.85);
-  const e = easeInOut(p);
-  const { from, to } = flip;
-  const at = (key) => from[key] + (to[key] - from[key]) * e;
-  flipImage.style.transform = `translate(${at("x")}px,${at("y")}px) scale(${at("w") / to.w})`;
-  const target = items.photos.find((photo) => photo.el === flip.el);
-  if (target) {
-    target.shown = 1;
-    target.el.style.clipPath = target.image.style.transform = "";
-  }
-  if (p < 1) return;
-  flip.el.style.visibility = "";
-  flipImage.style.display = "none";
-  entered = time - 2;
-  flip = null;
-}
-
 function moveSheet(dt) {
   if (sheetOpen === sheet.target) return;
   sheetOpen += (sheet.target - sheetOpen) * (1 - Math.exp(-dt * (scene.calm ? 60 : 9)));
@@ -246,7 +226,6 @@ export function tick(time, dt) {
     if (word.y < y + height * 1.4 && word.y + word.h > y - height * 0.4)
       hidesChain.push({ key: word.key, k: word.k, x: word.x, y: word.y, w: word.w });
   moveStage(y, height, hidesChain);
-  moveFlip(time);
   moveSheet(dt);
   if (!chain?.pts) return;
   if (calm) {

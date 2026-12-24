@@ -1,7 +1,7 @@
 // The colour that fills a pressed button from the right, with a small turning ring beside the words.
 import { $ } from "./utils.js";
 
-export const FILL_MS = 620;
+export const FILL_MS = 380;
 
 /** Starts filling. Returns what empties the button again. */
 export function fill(button) {

@@ -27,11 +27,12 @@ function loadPhoto(code) {
 
 /** Where the piece takes off: over its photo when that is on screen, else above the button. */
 function takeOff(button) {
-  const photo = $(".fig", button.closest(".card") || $(".gal") || document.body);
+  const photo = $(".fig", button.closest(".card") || $(".item") || document.body);
   const box = photo?.getBoundingClientRect();
   const seen = box && box.bottom > 160 && box.top < innerHeight - 160 && box.right > 0 && box.left < innerWidth;
   const from = seen ? box : button.getBoundingClientRect();
-  const w = seen ? Math.min(box.width * 0.55, 260) : 170;
+  const alone = photo?.classList.contains("star"); // no empty edges around it
+  const w = seen ? Math.min(box.width * (alone ? 0.8 : 0.55), 260) : 170;
   return {
     x: clamp(from.left + from.width / 2, w / 2, innerWidth - w / 2),
     y: seen ? clamp(from.top + from.height / 2, 150, innerHeight - 110) : from.top - 130,
@@ -208,21 +209,4 @@ export function setupAdding() {
   });
   // holding a finger down is part of the button, not a request for the phone's own menu
   document.addEventListener("contextmenu", (event) => event.target.closest("[data-add]") && event.preventDefault());
-}
-
-// ---------- the buy bar on phones ----------
-
-let watcher = null;
-
-/** On a piece's page the buy bar shows whenever the page's own buy button is off the screen. */
-export function watchBuyButton() {
-  watcher?.disconnect();
-  const bar = $(".buybar");
-  const button = $(".act .btn");
-  if (!bar || !button) return;
-  watcher = new IntersectionObserver(([{ isIntersecting }]) => {
-    bar.classList.toggle("show", !isIntersecting);
-    bar.inert = isIntersecting;
-  });
-  watcher.observe(button);
 }

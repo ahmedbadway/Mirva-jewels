@@ -210,6 +210,23 @@ const OG_BG = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" 
   </radialGradient></defs><rect width="1200" height="630" fill="url(#a)"/></svg>`);
 
 // Prepared photos -------------------------------------------------------------
+/** The part of a cut-out that holds the piece itself: { x, y, w, h } in pixels. */
+async function visibleBox(file) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let [left, top, right, bottom] = [info.width, info.height, -1, -1];
+  for (let i = 0; i < data.length; i += 4) {
+    if ((Math.max(data[i], data[i + 1], data[i + 2]) * data[i + 3]) / 255 < 40) continue;
+    const x = (i / 4) % info.width;
+    const y = Math.floor(i / 4 / info.width);
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  if (right < 0) return { x: 0, y: 0, w: info.width, h: info.height };
+  return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+}
+
 // assets/pieces holds each photo with its cloth turned solid black, a cut-out of the piece, and a
 // mask that lets the gold chain pass behind it. pieces.json keeps the fingerprint of the photo each
 // one was made from: when the owner uploads a new photo, the fingerprint no longer matches and the
@@ -283,6 +300,7 @@ for (const code of codes) {
   if (ready?.cut && fresh.has(ready.cut) && isFile(join(PIECES, code, "cut.webp"))) {
     const { width, height } = await sharp(join(PIECES, code, "cut.webp")).metadata();
     copyFileSync(join(PIECES, code, "cut.webp"), join(outDir, "cut.webp"));
+    const box = await visibleBox(join(PIECES, code, "cut.webp"));
     const hasMask = isFile(join(PIECES, code, "cut-mask.png"));
     if (hasMask) copyFileSync(join(PIECES, code, "cut-mask.png"), join(outDir, "cut-mask.png"));
     cut = {
@@ -290,6 +308,7 @@ for (const code of codes) {
       w: width,
       h: height,
       mask: hasMask ? `generated/products/${safeCode}/cut-mask.png` : null,
+      box,
     };
   }
   if (!photos.length) warn("No photos", `${label} has no photos yet. Upload 1.jpg.`);

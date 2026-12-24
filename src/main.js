@@ -1,7 +1,7 @@
 import "./styles.css";
 import "./shell.js"; // first: the modules below read its elements as they load
 import Lenis from "lenis";
-import { setupAdding, watchBuyButton } from "./addToBag.js";
+import { setupAdding } from "./addToBag.js";
 import { openBag, setupBag, sheet } from "./bag.js";
 import { asset, products } from "./data/Catalog.js";
 import { TEXTS } from "./data/Texts.js";
@@ -54,7 +54,6 @@ function render({ restore = false, fromPhoto = null } = {}) {
   lenis?.resize();
   lenis?.scrollTo(y, { immediate: true, force: true });
   enterPage(fromPhoto);
-  watchBuyButton();
 }
 
 function rememberScroll() {
