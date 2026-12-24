@@ -1751,7 +1751,7 @@ html:has(#menu[open]) .menu-open path:last-child {
   max-width: none;
   height: auto;
 }
-.about {
+.stage-lit .about {
   color: var(--soft);
   text-wrap: pretty;
 }
@@ -1925,7 +1925,7 @@ html:has(#menu[open]) .menu-open path:last-child {
     margin: 0;
     translate: -50% -50%;
   }
-  .about {
+  .stage-lit .about {
     width: 24%;
     margin-top: 14px;
   }
