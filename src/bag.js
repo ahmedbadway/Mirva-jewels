@@ -4,7 +4,7 @@ import { asset, findPiece } from "./data/Catalog.js";
 import { icons } from "./icons.js";
 import { orderMessage, whatsappHref } from "./order.js";
 import { shopHref } from "./router.js";
-import { $, $$, arabicNumber, esc, priceText, readStore, writeStore } from "./utils.js";
+import { $, $$, arabicNumber, esc, readStore, writeStore } from "./utils.js";
 
 const KEY = "mirva.bag";
 let bag = readStore(KEY) || {};
@@ -17,18 +17,23 @@ const lines = () =>
     .map((code) => ({ piece: findPiece(code), count: bag[code] }))
     .filter(({ piece }) => piece?.available);
 
-const row = ({ piece, count }) => `
+const row = ({ piece, count }) => {
+  const { cut } = piece;
+  const image = cut?.src || piece.photos[0]?.srcSm;
+  return `
   <div class="bag-row">
-    ${piece.photos[0] ? `<img src="${asset(piece.photos[0].srcSm)}" alt="">` : "<span></span>"}
-    <div>${esc(piece.name.ar)}
+    ${image ? `<img class="${cut ? "" : "photo"}" src="${asset(image)}" alt="">` : "<span></span>"}
+    <div><b>${esc(piece.name.ar)}</b><span class="pr">${arabicNumber(piece.price * count)}</span>
       <div class="count">
         <button data-count="${esc(piece.code)}" data-by="1" aria-label="زيادة العدد">+</button>
         <span>${arabicNumber(count)}</span>
         <button data-count="${esc(piece.code)}" data-by="-1" aria-label="إنقاص العدد">−</button>
       </div>
     </div>
-    <span class="pr">${arabicNumber(piece.price * count)}</span>
   </div>`;
+};
+
+const AFTER = ["نؤكد الطلب وقيمة التوصيل معكِ", "تدفعين بإنستاباي", "نوصّلها إليكِ"];
 
 export function drawBag() {
   const items = lines();
@@ -38,9 +43,9 @@ export function drawBag() {
   $(".sheet-panel").innerHTML = `<h2>الحقيبة<button data-close>إغلاق</button></h2>${
     items.length
       ? `${items.map(row).join("")}
-        <div class="total"><span>المجموع</span><span>${priceText(total)}</span></div>
+        <div class="total"><span>المجموع<small>من غير التوصيل</small></span><span class="pr"><b>${arabicNumber(total)}</b> جنيه</span></div>
         <a class="btn" target="_blank" rel="noopener" href="${esc(whatsappHref(orderMessage(items)))}"><span>إرسال الطلب على واتساب</span>${icons.whatsapp}</a>
-        <p>نؤكد الطلب وقيمة التوصيل معكِ قبل الدفع.</p>`
+        <div class="after"><h3>وبعدها؟</h3><ol>${AFTER.map((step, i) => `<li><i>${arabicNumber(i + 1)}</i>${step}</li>`).join("")}</ol></div>`
       : `<p class="empty">لم تختاري شيئًا بعد.</p><a class="btn" href="${shopHref()}" data-close><span>كل القطع</span>${icons.arrow}</a>`
   }`;
 }
