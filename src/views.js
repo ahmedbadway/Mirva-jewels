@@ -208,7 +208,7 @@ function about() {
     wide ? waypoint(48, 42) + waypoint(36, 56, -1) : waypoint(5, 36) + waypoint(4, 46, 0, 0.4)
   }<p class="big">${lines("قبل عامين", "بدأنا نختار.")}</p>${wide ? "" : waypoint(6, 54, 0, 0.4) + waypoint(30, 68, -1, 0.4)}${piece ? cutout(piece) : ""}${
     wide ? waypoint(24, 84, -1) + waypoint(50, 99) : waypoint(70, 86, -1, 0.4) + waypoint(93, 99)
-  }</section>${STORY.map((part, i) => chapter(part, i, pieces[i])).join("")}<section class="more">${waypoint(96, 30)}<p class="big">${lines("والباقي", "تحكيه القطع.")}</p><div class="row">${button(shopHref(), "كل القطع", { className: "fill" })}${button(whatsappHref(), "كلمينا", { icon: "whatsapp" })}</div>${waypoint(92, 99)}</section>${footer()}`;
+  }</section>${STORY.map((part, i) => chapter(part, i, pieces[i])).join("")}<section class="more">${waypoint(98, 26, 0, 0.3)}${waypoint(98, 66, 0, 0.3)}<p class="big">${lines("والباقي", "تحكيه القطع.")}</p><div class="row">${button(shopHref(), "كل القطع", { className: "fill" })}${button(whatsappHref(), "كلمينا", { icon: "whatsapp" })}</div>${waypoint(98, 99, 0, 0.3)}</section>${footer()}`;
 }
 
 // ---------- shop, one piece, wrong link ----------

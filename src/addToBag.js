@@ -42,7 +42,7 @@ function drawSheet(piece) {
   sheet.className = "paper";
   sheet.setAttribute("aria-hidden", "true");
   const image = shot ? `<img src="${asset(shot.src)}" alt="" decoding="sync">` : "";
-  sheet.innerHTML = `<div class="paper-y"><div class="paper-in">${["mid", "low", "top"]
+  sheet.innerHTML = `<div class="paper-y"><div class="paper-in">${["part-mid", "part-low", "part-top"]
     .map((part) => `<i class="${part}"><b>${image}</b><u></u></i>`)
     .join("")}</div></div>`;
   return sheet;
@@ -66,12 +66,12 @@ async function flyToBag(piece, button) {
     ],
     FOLD_MS,
   );
-  play($(".low", sheet), [{ transform: "rotateX(0deg)" }, { transform: "rotateX(176deg)" }], 420, { delay: 420 });
-  play($(".top", sheet), [{ transform: "rotateX(0deg)" }, { transform: "rotateX(-178deg)" }], 420, { delay: 630 });
+  play($(".part-low", sheet), [{ transform: "rotateX(0deg)" }, { transform: "rotateX(176deg)" }], 420, { delay: 420 });
+  play($(".part-top", sheet), [{ transform: "rotateX(0deg)" }, { transform: "rotateX(-178deg)" }], 420, { delay: 630 });
   // halfway through its fold each part turns from the photo to the plain back of the paper
   for (const [part, delay] of [
-    [".low", 420],
-    [".top", 630],
+    [".part-low", 420],
+    [".part-top", 630],
   ]) {
     play($(`${part} u`, sheet), [{ opacity: 0 }, { opacity: 1 }], 1, { delay: delay + 205 });
     play($(`${part} b`, sheet), [{ opacity: 1 }, { opacity: 0 }], 1, { delay: delay + 205 });

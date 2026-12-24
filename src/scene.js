@@ -114,6 +114,7 @@ export function keepHeader(seconds) {
 
 function moveHeader(y, height) {
   header.classList.toggle("sc", y > height * 0.55);
+  header.classList.toggle("over", y > 24);
   if (scene.now < headerStays) headerY = y;
   if (Math.abs(y - headerY) > 6) {
     const up = y < headerY || y < 80;

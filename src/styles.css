@@ -139,16 +139,13 @@ header::before {
   position: absolute;
   inset: 0 0 -26px;
   z-index: -1;
-  background: linear-gradient(#000 30%, rgb(0 0 0/0));
+  background: linear-gradient(#000 52%, rgb(0 0 0/0));
   opacity: 0;
   transition: opacity 0.3s;
   pointer-events: none;
 }
-header.sc::before {
-  opacity: 0.96;
-}
-header.on::before {
-  background: linear-gradient(#000 30%, rgb(0 0 0/0));
+header.over::before {
+  opacity: 1;
 }
 header.on {
   color: var(--iv);
@@ -1547,11 +1544,11 @@ header.on .hb.caught {
   height: var(--h);
   transform-style: preserve-3d;
 }
-.paper .top {
+.paper .part-top {
   top: 0;
   transform-origin: 50% 100%;
 }
-.paper .low {
+.paper .part-low {
   top: calc(var(--h) * 2);
   transform-origin: 50% 0;
 }
@@ -1572,10 +1569,10 @@ header.on .hb.caught {
   height: calc(var(--h) * 2.7);
   object-fit: contain;
 }
-.paper .mid img {
+.paper .part-mid img {
   top: calc(var(--h) * -0.85);
 }
-.paper .low img {
+.paper .part-low img {
   top: calc(var(--h) * -1.85);
 }
 .paper u {
@@ -1864,6 +1861,7 @@ html:has(#menu[open]) .menu-open path:last-child {
   padding-top: calc(64px + 9svh);
 }
 .more {
+  margin-bottom: 9svh;
   padding: 22svh var(--m) 0;
 }
 .more .big {
