@@ -1,11 +1,11 @@
 ---
 name: pre-delivery-check
-description: Ahmed's full review before a site goes to the client. Use when Ahmed says deliver, ready for client, final check, جهز للتسليم, راجع قبل التسليم, or asks if the site is ready.
+description: Ahmed's full review before a site goes to the client. Use when Ahmed says deliver, ready for client, final check, جهز للتسليم, جاهز للتسليم, راجع قبل التسليم, or asks if the site is ready.
 ---
 
 # Pre-Delivery Check
 
-Run every section in order. Fix every FAIL you can, then run the failed checks again.
+Run every section in order. Fix every FAIL you can, then run the failed checks again. Anything that needs a client detail or Ahmed's decision goes into the report page in section 11; never guess it.
 Only say "جاهز للتسليم" when every automatic check is PASS or N/A, and no security problem from section 10 is still open. Never mark something PASS that you did not actually run.
 
 Use the webapp-testing skill for browser checks. In cloud sessions launch Chrome with:
@@ -117,19 +117,33 @@ This is a checklist, not a penetration test. Never write that the site is "100% 
 
 ## 11. Report (in Egyptian Arabic)
 
-One table:
+The report is a page Ahmed fills in, not a table in chat. Black and gold glass, ready to show with the client sitting next to him. Always make it, even when everything passes.
 
-| # | Check | Result | Notes |
-|---|---|---|---|
-| 1 | Build & code | PASS / FAIL / N/A / MANUAL | ... |
+**Build it**
+1. Copy `skills/pre-delivery-check/assets/report-template.html` to a temporary folder outside the repo. Never commit the filled report
+2. Change only the `REPORT DATA` block and the `<title>`. Keep the design and the rest of the script
+3. `GROUPS`: one item per open problem, most serious first, in up to three groups: "لازم قبل التسليم", "محتاج قرار منك", "بسيط". Each item says in one plain sentence what is wrong and what it costs the client
+   - A missing detail (WhatsApp number, email, price, map link, every `[PLACEHOLDER]` in Config) is a **field**, with an example or the current value under it
+   - A fix that is Ahmed's call (form protection, removing a dead link or a test panel, a large package update) is a **choice**: "اعمل" / "ما تعملش", with `rec` on the one you recommend
+   - What you already fixed goes in `done` on its item, or in `CHECKS` if nothing is left to ask
+4. `CHECKS`: one line for each of sections 1 to 10 as "ok" or "manual". A section that failed is an item in `GROUPS`, never "ok". Leave out N/A. Add the manual checks listed below
+5. Simple Egyptian Arabic, no English terms, no em-dashes. Never put a password, key or token in the page, and never ask for one
 
-Then:
-- **What I fixed** (short list)
-- **Still failing** (with the reason, if any)
-- **Manual checks for Ahmed** (always include these):
-  1. Open the live site on a real iPhone (Safari) and a real Android phone
-  2. Send one real message through the form and one through WhatsApp, and confirm they arrive
-  3. Confirm the EmailJS account is on the client's email, not Ahmed's
-  4. If the client will upload images: he has a GitHub account and is added as a collaborator
-  5. Domain and DNS, if the client has his own domain
-  6. Any leaked key: rotate it in the provider's dashboard
+**Show it**
+- With an Artifact tool: publish it as a private page with the database capability (`capabilities: {db: {}}`), so answers save by themselves in the `answers` collection, one document per item id. Send Ahmed the link and one line: "اكتب النواقص واختار، ولما تخلص قولّي خلصت"
+- Without one: give Ahmed the file to open in his browser. Its "انسخ إجاباتي" button copies the answers for him to paste in the chat
+
+**When Ahmed says "خلصت"**
+1. Read his answers. "yes" means do it, "no" means leave it, empty means do not touch it and list it as still open
+2. Check every value before using it: a real phone length with country code, and an email whose domain really exists and receives mail (MX record). If a value fails, do not put it on the site; tell Ahmed why
+3. Apply the changes on the session branch, run the affected checks again, and open the PR. Never merge it
+4. Update the same page: fill `done` on finished items. Keep every id, so his answers stay
+5. Say "جاهز للتسليم" only if the rule at the top of this skill is met. If he chose "ما تعملش" on something under "لازم قبل التسليم", say plainly that it is still open and what it risks
+
+**Manual checks for Ahmed** (always in `CHECKS` as "manual", when they apply):
+1. Open the live site on a real iPhone (Safari) and a real Android phone
+2. Send one real message through the form and one through WhatsApp, and confirm they arrive
+3. Confirm the EmailJS account is on the client's email, not Ahmed's
+4. If the client will upload images: he has a GitHub account and is added as a collaborator
+5. Domain and DNS, if the client has his own domain
+6. Any leaked key: rotate it in the provider's dashboard
