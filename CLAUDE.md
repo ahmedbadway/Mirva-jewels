@@ -67,7 +67,7 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 |---|---|
 | Redesign an existing site | `skills/taste-skill/redesign-skill/SKILL.md` |
 | Final polish / audit before delivery | `skills/impeccable/SKILL.md` |
-| Ahmed says "جهز للتسليم", deliver, ready for client, or asks if the site is ready | `skills/pre-delivery-check/SKILL.md` (full 10-step review + report) |
+| Ahmed says "جهز للتسليم", deliver, ready for client, or asks if the site is ready | `skills/pre-delivery-check/SKILL.md` (full 11-step review, including security + report) |
 | Any motion beyond hover and fade: a scene, camera move, flip, lift, floating cards, video behind content | `skills/interactive-motion/SKILL.md` (mockup-first, one clock, reduced motion per feature, video, contrast over pictures, testing) |
 
 ### Checks & testing (run before saying done)
@@ -211,7 +211,10 @@ VITE_EMAILJS_PUBLIC_KEY=XXXXXXXXXXXXXXX
 ---
 
 ## 🔒 Security
-- Every key, token, or secret goes in `.env`, prefixed `VITE_` — never in code
+- Every key goes in `.env`, never in code
+- `VITE_` makes a value PUBLIC: Vite puts it in the browser JS. Use it only for values meant to be public (EmailJS public key, Supabase publishable/anon key)
+- Real secrets (payment, AI, `service_role`) never get the `VITE_` prefix and are never used in `src/`: they live in a server function's environment. If the site has no server, stop and tell Ahmed
+- Prices, payment status, discounts and permissions are decided on the server, never trusted from the browser
 - `.env` in `.gitignore` before the first commit; never on GitHub
 - Accidentally pushed key → rotate it immediately
 
