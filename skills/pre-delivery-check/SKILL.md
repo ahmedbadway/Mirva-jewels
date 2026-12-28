@@ -117,17 +117,20 @@ This is a checklist, not a penetration test. Never write that the site is "100% 
 
 ## 11. Report (in Egyptian Arabic)
 
-The report is a page Ahmed fills in, not a table in chat. Black and gold glass, ready to show with the client sitting next to him. Always make it, even when everything passes.
+The report is a page Ahmed fills in, not a table in chat: raised cards with a picture of the client's site, one question on each card, ready to show with the client sitting next to him. Always make it, even when everything passes.
 
 **Build it**
 1. Copy `skills/pre-delivery-check/assets/report-template.html` to a temporary folder outside the repo. Never commit the filled report
-2. Change only the `REPORT DATA` block and the `<title>`. Keep the design and the rest of the script
-3. `GROUPS`: one item per open problem, most serious first, in up to three groups: "لازم قبل التسليم", "محتاج قرار منك", "بسيط". Each item says in one plain sentence what is wrong and what it costs the client
+2. Change only the `REPORT DATA` block and the `<title>`. Keep the design and the rest of the script. The last lines of the file are the font: do not print them
+3. `META.img`: a screenshot of the client's live home page at 1100x820, taken when the product shows best and with floating buttons hidden, saved as JPEG 1000 wide at quality 74 and embedded as a data URI. Without one the cards show the AB mark
+4. `ITEMS`: one per open problem, most serious first, with `must:1` on what has to be done before delivery. `q` asks for the thing, `why` says in one line what it costs the client
    - A missing detail (WhatsApp number, email, price, map link, every `[PLACEHOLDER]` in Config) is a **field**, with an example or the current value under it
    - A fix that is Ahmed's call (form protection, removing a dead link or a test panel, a large package update) is a **choice**: "اعمل" / "ما تعملش", with `rec` on the one you recommend
-   - What you already fixed goes in `done` on its item, or in `CHECKS` if nothing is left to ask
-4. `CHECKS`: one line for each of sections 1 to 10 as "ok" or "manual". A section that failed is an item in `GROUPS`, never "ok". Leave out N/A. Add the manual checks listed below
-5. Simple Egyptian Arabic, no English terms, no em-dashes. Never put a password, key or token in the page, and never ask for one
+   - Missing photos are a **choice** without `rec`: "معايا" / "لسه من العميل". He sends the photos in the chat, the page does not take files
+   - What you already fixed goes in `done` on its item as short lines, or in `CHECKS` if nothing is left to ask
+5. `CHECKS`: one line for each of sections 1 to 10 as "ok" or "manual". A section that failed is an item in `ITEMS`, never "ok". Leave out N/A. Add the manual checks listed below
+6. Words: put `*` around the one important word of each question, it gets the gold frame. Keep each text inside the lengths written in the data block, then open the page at 360 and 390px wide: every text on one line, no word alone on a line
+7. Simple Egyptian Arabic, no English terms, no em-dashes. Never put a password, key or token in the page, and never ask for one
 
 **Show it**
 - With an Artifact tool: publish it as a private page with the database capability (`capabilities: {db: {}}`), so answers save by themselves in the `answers` collection, one document per item id. Send Ahmed the link and one line: "اكتب النواقص واختار، ولما تخلص قولّي خلصت"
@@ -138,7 +141,7 @@ The report is a page Ahmed fills in, not a table in chat. Black and gold glass, 
 2. Check every value before using it: a real phone length with country code, and an email whose domain really exists and receives mail (MX record). If a value fails, do not put it on the site; tell Ahmed why
 3. Apply the changes on the session branch, run the affected checks again, and open the PR. Never merge it
 4. Update the same page: fill `done` on finished items. Keep every id, so his answers stay
-5. Say "جاهز للتسليم" only if the rule at the top of this skill is met. If he chose "ما تعملش" on something under "لازم قبل التسليم", say plainly that it is still open and what it risks
+5. Say "جاهز للتسليم" only if the rule at the top of this skill is met. If he chose "ما تعملش" on an item marked `must`, say plainly that it is still open and what it risks
 
 **Manual checks for Ahmed** (always in `CHECKS` as "manual", when they apply):
 1. Open the live site on a real iPhone (Safari) and a real Android phone
