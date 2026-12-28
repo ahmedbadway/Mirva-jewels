@@ -49,6 +49,7 @@ For each page × Arabic / English × light / dark × 375px / 768px / 1440px:
 ## 5. Images
 - The image conversion ran (`img/` exists in the build with `.webp` files)
 - Every image used in code has a row in `public/image/README.md`, and every README row is used
+- Look at every picture itself: one that shows its own name, the word "placeholder" or a stand-in frame is a FAIL, even when it loads. The missing photos are an item in the report
 - Hero image loads eager; everything else lazy; every image has width/height or aspect-ratio
 - `public/image/README.md` is not in `dist/`
 
