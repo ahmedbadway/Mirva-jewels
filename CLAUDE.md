@@ -31,9 +31,9 @@ When instructions conflict, follow this order:
 2. `LOCAL-CLAUDE.md` in the project (project-specific rules)
 3. This file
 4. Ahmed's own skills: `client-image-system`, `bilingual-rtl`
-5. Design skills (taste, Emil, impeccable, and the direction skills)
+5. `design-rules`, then the chosen section of `design-directions`
 
-The design skills are general and were not written for these projects. The overrides in **Skill Overrides** below always win over them.
+If two rules ever disagree, follow this order, tell Ahmed, and fix the losing text so it does not happen again.
 
 ---
 
@@ -48,27 +48,15 @@ When a skill mentions `${CLAUDE_SKILL_DIR}`, it means that skill's own folder (e
 |---|---|---|
 | Client Image System | `skills/client-image-system/SKILL.md` | Image folder, naming, auto WebP, Arabic README |
 | Bilingual + RTL | `skills/bilingual-rtl/SKILL.md` | Arabic + English, real RTL, fonts |
-| Taste (main design language) | `skills/taste-skill/taste-skill/SKILL.md` | Anti-template design rules, pre-flight check |
-| Full Output | `skills/taste-skill/output-skill/SKILL.md` | Complete code, no truncation |
-| Emil Design Engineering | `skills/emil-design-eng/SKILL.md` | Animation decisions, easing, micro-interactions |
-
-### Pick ONE design direction per project (only if it fits the brief)
-| Direction | Path |
-|---|---|
-| Soft premium / expensive agency look | `skills/taste-skill/soft-skill/SKILL.md` |
-| Clean editorial / minimal | `skills/taste-skill/minimalist-skill/SKILL.md` |
-| Brutalist / Swiss / dark data | `skills/taste-skill/brutalist-skill/SKILL.md` |
-| Awwwards / heavy GSAP scroll | `skills/taste-skill/gpt-tasteskill/SKILL.md` |
-
-If none fits, use Taste alone. State the chosen direction in one line before coding.
+| Design Rules | `skills/design-rules/SKILL.md` | The one design rulebook: layout, type, colour, copy, components, everyday motion, AI-look bans |
 
 ### On demand
 | Task | Path |
 |---|---|
-| Redesign an existing site | `skills/taste-skill/redesign-skill/SKILL.md` |
-| Final polish / audit before delivery | `skills/impeccable/SKILL.md` |
+| Choosing the look of a new site | `skills/design-directions/SKILL.md` (soft premium, editorial minimal, brutalist Swiss, Awwwards scroll: pick one section or none, and say which in one line before coding; also colour starting sets and named looks) |
+| Redesign an existing site | `skills/redesign/SKILL.md` |
+| Any motion beyond hover and fade: a scene, camera move, flip, lift, drag, floating cards, video behind content | `skills/interactive-motion/SKILL.md` (mockup-first, one clock, reduced motion per feature, video, contrast over pictures, testing) |
 | Ahmed says "جهز للتسليم" or "جاهز للتسليم", deliver, ready for client, or asks if the site is ready | `skills/pre-delivery-check/SKILL.md` (full 11-step review, including security + report) |
-| Any motion beyond hover and fade: a scene, camera move, flip, lift, floating cards, video behind content | `skills/interactive-motion/SKILL.md` (mockup-first, one clock, reduced motion per feature, video, contrast over pictures, testing) |
 
 ### Checks & testing (run before saying done)
 | Skill | Path | What to run |
@@ -78,17 +66,11 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 | E2E suite (when the project has `tests/` + `playwright.config`) | — | Run it first: `PW_EXECUTABLE_PATH="${CHROME_PATH:-/usr/bin/google-chrome}" npx playwright test --project=chromium --project="Mobile Chrome"` (only if the config sets `executablePath` from `PW_EXECUTABLE_PATH`). Firefox and WebKit cannot be downloaded in cloud sessions: say they were not run. A preview server already on port 4173 is reused, so stop it or rebuild first, or the tests run an old `dist/`. Re-run only the failing tests while fixing |
 | Webapp Testing | `skills/webapp-testing/SKILL.md` | Python Playwright with `scripts/with_server.py`: screenshot every page in the 4 combinations (ar/en × light/dark) at 375px and 1440px, and read console errors. In cloud sessions launch Chrome with `p.chromium.launch(headless=True, executable_path=os.environ.get("CHROME_PATH"))` (no browser download needed). If `import playwright` fails, wait for the background install (`/tmp/playwright-install.log`) or run `pip install playwright` |
 
-### ⚖️ Skill Overrides (these win over every design skill)
-- **Framework:** React + Vite. Ignore Next.js, Server Components, `'use client'`, and `next/font` advice. Plain HTML only when Ahmed asks
-- **Images:** only the Client Image System. Never ship picsum, Unsplash, or image-generation URLs in code. Placeholders are real files in `public/image/`
-- **Arabic:** the bilingual-rtl skill wins over every typography rule. Tracking, uppercase, italic, and font bans/lists in the design skills apply to Latin text only
-- **Theme:** every site ships with light AND dark mode (Taste's dual-mode rule is ON). See Light + Dark Mode below
-- **Eyebrows:** Taste's limit applies everywhere (max 1 small uppercase label per 3 sections), even when the Soft direction is chosen
-- **Corner radius:** Soft's large radii (`rounded-[2rem]`, double-bezel) only when the Soft direction is chosen; otherwise impeccable's 12–16px cap
-- **GSAP:** GSAP pinning/scrubbing only when the Awwwards direction is chosen or the brief needs scroll-telling. Never mix GSAP and Motion in the same component. Skip the mock "Python RNG" block; just choose with variety
-- **New libraries:** the "ask first" rule below wins over any skill that says "install X"
-- **Emil skill:** ignore its "Initial Response" line; it is for chat use
-- **Reduced motion:** reduce, never remove (see Coding Rules). This wins over Taste's "collapse infinite loops to static": opacity-only loops (glow, twinkle) keep running; only movement stops
+### ⚖️ Keeping the skills clean
+- **One rule, one place.** Before adding a skill or a rule, look for it in the existing skills: update that line instead of adding a second one
+- A new outside skill is never dropped in whole. Read its source, take only what is missing, write it in `design-rules` or `design-directions`, and add its source to the Sources table
+- The account plugins `design-craft` and `motion-craft` are already merged here: do not load them as well. For any other general design plugin, these rules win
+- **Reduced motion:** reduce, never remove (see Coding Rules)
 
 ---
 
@@ -104,6 +86,7 @@ If none fits, use Taste alone. State the chosen direction in one line before cod
 - **Mockup first for new pages, new interactions and redesigns:** a small HTML mockup with the real images, recorded as short desktop and phone videos, 2 to 4 options with one recommended. Ahmed picks, then code (see interactive-motion). Small fixes and anything already decided: straight to code, no wireframes
 - **PascalCase** for components and JS files: `HeroSection.jsx`, `Navbar.jsx`
 - **kebab-case** for image names: `hero-box.jpg` (see Client Image System)
+- **Bugs:** find the cause before changing code. Reproduce it, read the whole error, check what changed last, and say the cause in one line. After the fix, repeat the same steps that showed the bug. If two fixes fail, stop and look for the cause again
 - After every edit: flag unused or redundant code for deletion
 - `.env` created and added to `.gitignore` before first commit
 - CSS variables for every color (OKLCH preferred) — no hardcoding
@@ -154,7 +137,8 @@ Everything else: ask first. Never: Redux or global state libraries, styled-compo
 ## 🤖 Claude Code Workflow
 How Ahmed works: page by page. For each page, mockups and discussion first, then one branch and one PR for that page, delivery-ready. He merges himself. When he says "read" or "understand", only learn the code; do not suggest changes.
 
-1. **Before starting (automatically, never wait to be asked):** if you do not see `[Ahmed's session setup]` in your context (the hook did not run), run `bash setup.sh` yourself first. Then read this file, then `LOCAL-CLAUDE.md` if it exists, then the "Always read" skills, then the chosen direction skill. If `setup.sh` printed setup problems, tell Ahmed first
+0. **Understand first:** before big work (a new page, a redesign, a new feature), say in one line what you understood. If something missing would change the result, ask before starting and do not guess: at most 3 questions in one message, each with your recommended answer, so Ahmed can reply "تمام". Look up facts yourself instead of asking. Small fixes and anything already decided: do them without asking
+1. **Before starting (automatically, never wait to be asked):** if you do not see `[Ahmed's session setup]` in your context (the hook did not run), run `bash setup.sh` yourself first. Then read this file, then `LOCAL-CLAUDE.md` if it exists, then the "Always read" skills, then the chosen section of `design-directions` for a new site. If `setup.sh` printed setup problems, tell Ahmed first
 2. **Project brief (`LOCAL-CLAUDE.md`):**
    - If it is missing or still the empty template and Ahmed's message does not give the basics, ask him in ONE short message for: client name, field, pages, main CTA, WhatsApp number. Everything else: choose sensible defaults and list them
    - When Ahmed gives client info in chat, write it into `LOCAL-CLAUDE.md` so the next session knows it
@@ -168,7 +152,7 @@ How Ahmed works: page by page. For each page, mockups and discussion first, then
    - check Arabic and English, light and dark, at 375px / 768px / 1440px
    - run the checklists at the end of `client-image-system` and `bilingual-rtl`
    - run the three "Checks & testing" skills and fix what they find
-   - final pass with `skills/impeccable/SKILL.md`
+   - final design pass: `skills/design-rules/SKILL.md` §9
    - update `LOCAL-CLAUDE.md` so it describes the page as it now is (files, behaviour, reduced motion, worst contrast)
    - in the PR description: what changed, the checks with their numbers, and what was NOT tested (for example Safari, Firefox, a real iPhone)
 7. **Deployment:** ask approval before any GitHub Pages or Vercel change
@@ -304,4 +288,4 @@ my-project/
 
 ---
 
-**Last updated:** December 19, 2026
+**Last updated:** January 1, 2027

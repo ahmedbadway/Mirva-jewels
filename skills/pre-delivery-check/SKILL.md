@@ -31,6 +31,7 @@ For each page × Arabic / English × light / dark × 375px / 768px / 1440px:
 - No horizontal overflow (`document.documentElement.scrollWidth <= innerWidth`)
 - No broken images (every `img` has `naturalWidth > 0`, or shows the on-brand fallback)
 - Text does not overflow its box; nothing overlaps; header and CTA visible
+- Then, on a local copy of the data only, give one card or list item a very long name, a very short one and a missing value: nothing breaks. Undo it before the commit
 
 ## 3. Links & buttons
 - Click every nav link, button, and CTA: each one does something; no `href="#"` left
