@@ -11,6 +11,17 @@ NOTES=()
 [ -f "CLAUDE.md" ] || NOTES+=("CLAUDE.md is missing from the repo root.")
 [ -d "skills" ] || NOTES+=("skills/ folder is missing from the repo root.")
 
+# Folders from the kit before December 24, 2026. Their rules now live in
+# design-rules, design-directions and redesign; keeping both gives two answers.
+OLD=()
+for d in taste-skill emil-design-eng impeccable; do
+  [ -d "skills/$d" ] && OLD+=("skills/$d")
+done
+if [ ${#OLD[@]} -gt 0 ] && [ -f "skills/design-rules/SKILL.md" ]; then
+  NOTES+=("Old kit folders are still here: ${OLD[*]}. Do not read them. Ask Ahmed to approve deleting them.")
+fi
+[ -d "skills" ] && [ ! -f "skills/design-rules/SKILL.md" ] && NOTES+=("skills/design-rules is missing: the kit upload is not complete.")
+
 # 2. Download webapp-testing if it was not uploaded
 if [ -d "skills" ] && [ ! -f "skills/webapp-testing/SKILL.md" ]; then
   TMP_DIR="$(mktemp -d)"
@@ -57,7 +68,7 @@ cat <<'EOF'
 [Ahmed's session setup]
 Before working on the first task in this session, without being asked:
 1. Follow CLAUDE.md (already loaded) and read LOCAL-CLAUDE.md if it exists.
-2. Read every skill in CLAUDE.md's "Always read" table, plus the direction skill that fits the brief.
+2. Read every skill in CLAUDE.md's "Always read" table, plus skills/design-directions/SKILL.md when choosing the look of a new site.
 3. Before any motion beyond hover and fade, read skills/interactive-motion/SKILL.md.
 4. Before saying a task is done, run the "Checks & testing" skills listed in CLAUDE.md.
 Do not tell Ahmed you read them; just work by them. Reply in Egyptian Arabic.

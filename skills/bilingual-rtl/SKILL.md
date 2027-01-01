@@ -47,6 +47,7 @@ Every site ships in both languages with a visible language switch. Arabic is not
 
 - Arabic copy is written in natural Arabic for the client's audience (Egyptian or Modern Standard, as the client wants), not translated word by word
 - Keep both versions the same length on screen as far as possible; test that Arabic headlines do not overflow
+- Dates, prices and counts are formatted by language with `Intl.DateTimeFormat` and `Intl.NumberFormat`, never typed by hand. Use one digit style across the Arabic site (`ar-EG-u-nu-latn` gives 123, `ar-EG` gives ١٢٣): ask Ahmed once and record it in `LOCAL-CLAUDE.md`
 
 ## 6. SEO
 
